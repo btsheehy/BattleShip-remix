@@ -231,6 +231,16 @@ int                         port_fighter_kind_limit(void);
  * fkinds and for unregistered fkinds. */
 int                         port_fighter_parent_fkind(int fkind);
 
+/* Fighter families: shared weapon files, shield/dair code paths and other
+ * behaviours that a set of clones inherit from their base fighter (Link and his
+ * clones, for example). A fighter's family is explicit data; code must ask
+ * port_fighter_family() instead of comparing fkind against a hand-written list. */
+typedef enum PortFighterFamily {
+    PORT_FIGHTER_FAMILY_NONE = 0,
+    PORT_FIGHTER_FAMILY_LINK,
+} PortFighterFamily;
+PortFighterFamily           port_fighter_family(int fkind);
+
 struct FTData              *port_fighter_data(int fkind);
 struct FTStatusDesc        *port_fighter_special_descs(int fkind);
 int                         port_fighter_special_descs_count(int fkind);

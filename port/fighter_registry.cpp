@@ -64,6 +64,20 @@ int port_fighter_parent_fkind(int fkind)
     return fkind;
 }
 
+PortFighterFamily port_fighter_family(int fkind)
+{
+    /* Walk to the root of the parent chain: a clone of a clone still belongs to
+     * the family of the fighter the chain starts from. */
+    int root = fkind;
+    for (int depth = 0; depth < 8; depth++) {
+        const int parent = port_fighter_parent_fkind(root);
+        if (parent == root) break;
+        root = parent;
+    }
+    if (root == 5 /* nFTKindLink */) return PORT_FIGHTER_FAMILY_LINK;
+    return PORT_FIGHTER_FAMILY_NONE;
+}
+
 struct FTData *port_fighter_data(int fkind)
 {
     if (const auto *r = get(fkind)) return r->ft_data;
