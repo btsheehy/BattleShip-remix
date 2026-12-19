@@ -1,0 +1,167 @@
+decomp/src/ef/efmanager.c:dobj->scale.vec.f.x = dobj->scale.vec.f.y = dFTCommonYoshiEggDamageCollDescs[fp->fkind].effect_size;
+decomp/src/ef/efmanager.c:f32 effect_scale = copy[fp->fkind].effect_scale;
+decomp/src/ft/ftcommon/ftcommoncapturekirby.c:attack_coll->damage = copy[fp->fkind].star_damage;
+decomp/src/ft/ftcommon/ftcommoncaptureyoshi.c:ftCommonYoshiEggDesc *egg = &dFTCommonYoshiEggDamageCollDescs[fp->fkind];
+decomp/src/ft/ftcommon/ftcommondownwaitbounce.c:func_800269C0_275C0(dFTCommonDataDownBounceSFX[fp->fkind]);
+decomp/src/ft/ftcommon/ftcommonentry.c:status_id = dFTCommonEntryAppearStatusIDs[fp->fkind][entry_id];
+decomp/src/ft/ftcommon/ftcommonspecialair.c:dFTCommonSpecialAirHiStatusList[fp->fkind](fighter_gobj);
+decomp/src/ft/ftcommon/ftcommonspecialair.c:dFTCommonSpecialAirLwStatusList[fp->fkind](fighter_gobj);
+decomp/src/ft/ftcommon/ftcommonspecialair.c:dFTCommonSpecialAirNStatusList[fp->fkind](fighter_gobj);
+decomp/src/ft/ftcommon/ftcommonspecialhi.c:dFTCommonSpecialHiStatusList[fp->fkind](fighter_gobj);
+decomp/src/ft/ftcommon/ftcommonspeciallw.c:dFTCommonSpecialLwStatusList[fp->fkind](fighter_gobj);
+decomp/src/ft/ftcommon/ftcommonspecialn.c:dFTCommonSpecialNStatusList[fp->fkind](fighter_gobj);
+decomp/src/ft/ftmain.c:opening_struct = D_ovl1_80390D20[fp->fkind];
+decomp/src/ft/ftmain.c:status_struct = dFTMainSpecialStatusDescs[fp->fkind];
+decomp/src/ft/ftmanager.c:* copy[fkind] — must be fixed up even when the player isn't Kirby.
+decomp/src/ft/ftmanager.c:FTData *data = dFTManagerDataFiles[fkind];
+decomp/src/ft/ftmanager.c:FTData *data = dFTManagerDataFiles[fkind];
+decomp/src/ft/ftmanager.c:FTData *data = dFTManagerDataFiles[fkind];
+decomp/src/ft/ftmanager.c:FTData *data = dFTManagerDataFiles[fkind];
+decomp/src/ft/ftmanager.c:FTFileSize *file_size = &sFTManagerPortFileSizes[fkind];
+decomp/src/ft/ftmanager.c:FTFileSize *file_size = &sFTManagerPortFileSizes[fkind];
+decomp/src/ft/ftmanager.c:fp->data = dFTManagerDataFiles[fp->fkind];
+decomp/src/ft/ftparam.c:return dFTParamCostumeIDs[fkind].develop;
+decomp/src/ft/ftparam.c:return dFTParamCostumeIDs[fkind].royal[color];
+decomp/src/ft/ftparam.c:return dFTParamCostumeIDs[fkind].team[color];
+decomp/src/ft/ftparam.c:return ftParamCheckSetFighterColAnimID(fighter_gobj, dFTParamSkeletonColAnimIDs[fp->fkind] + damage_level, 0);
+decomp/src/ft/ftremix/ftremixaitables.c:FTRemixAiListSlot *slot = &sFTRemixAiLv10Slots[fkind];
+decomp/src/ft/ftremix/ftremixaitables.c:FTRemixAiListSlot *slot = &sFTRemixAiNormalSlots[fkind];
+decomp/src/ft/ftremix/ftremixchargesmash.c:return sFTRemixChargeFramesByKind[fkind];
+decomp/src/ft/ftremix/ftremixentry.c:switch (dFTRemixEntryScripts[fp->fkind])
+decomp/src/ft/ftremix/ftremixjapanesesounds.c:is_j_fighter = (kRemixRoster[fp->fkind].sound_type == REMIX_SOUND_J);
+decomp/src/ft/ftremix/ftremixpartimage.c:* played, it looks the part up in `Costumes.extra_costumes_table[fkind]` and overwrites the MObj's palette array, prim color and
+decomp/src/mn/mn1pmode/mn1pcontinue.c:DObjGetStruct(gobj)->scale.vec.f.x = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mn1pmode/mn1pcontinue.c:DObjGetStruct(gobj)->scale.vec.f.y = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mn1pmode/mn1pcontinue.c:DObjGetStruct(gobj)->scale.vec.f.z = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mndata/mncharacters.c:*motion = dMNCharactersAttack1MotionDescs[fkind][track];
+decomp/src/mn/mndata/mncharacters.c:*motion = special_motions[fkind]->motions[motion_kind][track];
+decomp/src/mn/mndata/mncharacters.c:DObjGetStruct(fighter_gobj)->scale.vec.f.x = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mndata/mncharacters.c:DObjGetStruct(fighter_gobj)->scale.vec.f.y = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mndata/mncharacters.c:DObjGetStruct(fighter_gobj)->scale.vec.f.z = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mndata/mncharacters.c:gcAddMObjAll(gobj, lbRelocGetFileData(MObjSub***, sMNCharactersFiles[3], mobjsubs[fkind]));
+decomp/src/mn/mndata/mncharacters.c:gcAddMatAnimJointAll(gobj, lbRelocGetFileData(AObjEvent32***, sMNCharactersFiles[3], matanim_joints[fkind]), 4.0F);
+decomp/src/mn/mndata/mncharacters.c:gcSetupCommonDObjs(gobj, lbRelocGetFileData(DObjDesc*, sMNCharactersFiles[3], dobjdescs[fkind]), NULL);
+decomp/src/mn/mndata/mncharacters.c:return pages[fkind];
+decomp/src/mn/mndata/mncharacters.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNCharactersFiles[0], motion_names[fkind][motion_kind]));
+decomp/src/mn/mndata/mncharacters.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNCharactersFiles[0], offsets[fkind]));
+decomp/src/mn/mndata/mncharacters.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNCharactersFiles[0], offsets[fkind]));
+decomp/src/mn/mndata/mncharacters.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNCharactersFiles[0], offsets[fkind]));
+decomp/src/mn/mndata/mncharacters.c:sobj->pos.x = pos[fkind].x;
+decomp/src/mn/mndata/mncharacters.c:sobj->pos.y = pos[fkind].y;
+decomp/src/mn/mndata/mnvsrecord.c:else return gSCManagerBackupData.vs_records[fkind].selfdestructs + total_tkos;
+decomp/src/mn/mndata/mnvsrecord.c:f32 selfdestructs = gSCManagerBackupData.vs_records[fkind].selfdestructs;
+decomp/src/mn/mndata/mnvsrecord.c:if ((gSCManagerBackupData.vs_records[fkind].selfdestructs + total_tkos) > 9999)
+decomp/src/mn/mndata/mnvsrecord.c:if (gSCManagerBackupData.vs_records[fkind].games_played != 0)
+decomp/src/mn/mndata/mnvsrecord.c:mnVSRecordMakeDigits(gobj, gSCManagerBackupData.vs_records[fkind].damage_given, 265, 76, digit_colors, FALSE, TRUE, 6, FALSE);
+decomp/src/mn/mndata/mnvsrecord.c:mnVSRecordMakeDigits(gobj, gSCManagerBackupData.vs_records[fkind].damage_taken, 265, 84, digit_colors, FALSE, TRUE, 6, FALSE);
+decomp/src/mn/mndata/mnvsrecord.c:return (f32) gSCManagerBackupData.vs_records[fkind].player_count_tally / gSCManagerBackupData.vs_records[fkind].games_played;
+decomp/src/mn/mndata/mnvsrecord.c:return rank[fkind];
+decomp/src/mn/mndata/mnvsrecord.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNVSRecordFiles[2], offsets[fkind]));
+decomp/src/mn/mndata/mnvsrecord.c:sobj->pos.x = x + (col_width * column) + offsets[fkind].x;
+decomp/src/mn/mndata/mnvsrecord.c:sobj->pos.x = x + offsets[fkind].x;
+decomp/src/mn/mndata/mnvsrecord.c:sobj->pos.y = y + (row * 13) + offsets[fkind].y;
+decomp/src/mn/mndata/mnvsrecord.c:sobj->pos.y = y + offsets[fkind].y;
+decomp/src/mn/mndata/mnvsrecord.c:total_kos += gSCManagerBackupData.vs_records[fkind].ko_count[i];
+decomp/src/mn/mndata/mnvsrecord.c:total_tkos += gSCManagerBackupData.vs_records[i].ko_count[fkind];
+decomp/src/mn/mndata/mnvsrecord.c:use_percent = gSCManagerBackupData.vs_records[fkind].games_played / (f32) mnVSRecordGetGamesPlayedSum();
+decomp/src/mn/mnplayers/mnplayers1pbonus.c:DObjGetStruct(fighter_gobj)->scale.vec.f.x = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mnplayers/mnplayers1pbonus.c:DObjGetStruct(fighter_gobj)->scale.vec.f.y = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mnplayers/mnplayers1pbonus.c:DObjGetStruct(fighter_gobj)->scale.vec.f.z = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mnplayers/mnplayers1pbonus.c:count = gSCManagerBackupData.spgame_records[fkind].bonus1_task_count;
+decomp/src/mn/mnplayers/mnplayers1pbonus.c:else count = gSCManagerBackupData.spgame_records[fkind].bonus2_task_count;
+decomp/src/mn/mnplayers/mnplayers1pbonus.c:else return gSCManagerBackupData.spgame_records[fkind].bonus2_task_count;
+decomp/src/mn/mnplayers/mnplayers1pbonus.c:if (((u32)fkind >= REMIX_CSS_NUM_CHARACTERS) || (kRemixCssLogoOffset[fkind] == 0) || (kRemixCssNameOffset[fkind] == 0))
+decomp/src/mn/mnplayers/mnplayers1pbonus.c:return gSCManagerBackupData.spgame_records[fkind].bonus1_task_count;
+decomp/src/mn/mnplayers/mnplayers1pbonus.c:return portraits[fkind];
+decomp/src/mn/mnplayers/mnplayers1pbonus.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayers1PBonusFiles[0], kRemixCssNameOffset[fkind]));
+decomp/src/mn/mnplayers/mnplayers1pbonus.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayers1PBonusFiles[0], name_offsets[fkind]));
+decomp/src/mn/mnplayers/mnplayers1pbonus.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayers1PBonusFiles[1], emblem_offsets[fkind]));
+decomp/src/mn/mnplayers/mnplayers1pbonus.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayers1PBonusFiles[1], kRemixCssLogoOffset[fkind]));
+decomp/src/mn/mnplayers/mnplayers1pbonus.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayers1PBonusFiles[MNPLAYERS1PBONUS_REMIX_PORTRAITS_FILE], kRemixCssPortraitOffset[fkind]));
+decomp/src/mn/mnplayers/mnplayers1pbonus.c:u32 time = gSCManagerBackupData.spgame_records[fkind].bonus1_time;
+decomp/src/mn/mnplayers/mnplayers1pbonus.c:u32 time = gSCManagerBackupData.spgame_records[fkind].bonus2_time;
+decomp/src/mn/mnplayers/mnplayers1pgame.c:DObjGetStruct(fighter_gobj)->scale.vec.f.x = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mnplayers/mnplayers1pgame.c:DObjGetStruct(fighter_gobj)->scale.vec.f.y = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mnplayers/mnplayers1pgame.c:DObjGetStruct(fighter_gobj)->scale.vec.f.z = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mnplayers/mnplayers1pgame.c:best_difficulty = (sc1PRemixScoreUsesOwnTable() != FALSE) ? sc1PRemixScoreGetBestDifficulty(fkind) : gSCManagerBackupData.spgame_records[fkind].spgame_best_difficulty;
+decomp/src/mn/mnplayers/mnplayers1pgame.c:best_difficulty = gSCManagerBackupData.spgame_records[fkind].spgame_best_difficulty;
+decomp/src/mn/mnplayers/mnplayers1pgame.c:if (((u32)fkind >= REMIX_CSS_NUM_CHARACTERS) || (kRemixCssLogoOffset[fkind] == 0) || (kRemixCssNameOffset[fkind] == 0))
+decomp/src/mn/mnplayers/mnplayers1pgame.c:return gSCManagerBackupData.spgame_records[fkind].spgame_hiscore;
+decomp/src/mn/mnplayers/mnplayers1pgame.c:return gSCManagerBackupData.spgame_records[fkind].spgame_total_bonuses;
+decomp/src/mn/mnplayers/mnplayers1pgame.c:return portraits[fkind];
+decomp/src/mn/mnplayers/mnplayers1pgame.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayers1PGameFiles[0], kRemixCssNameOffset[fkind]));
+decomp/src/mn/mnplayers/mnplayers1pgame.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayers1PGameFiles[0], name_offsets[fkind]));
+decomp/src/mn/mnplayers/mnplayers1pgame.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayers1PGameFiles[1], emblem_offsets[fkind]));
+decomp/src/mn/mnplayers/mnplayers1pgame.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayers1PGameFiles[1], kRemixCssLogoOffset[fkind]));
+decomp/src/mn/mnplayers/mnplayers1pgame.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayers1PGameFiles[MN_PLAYERS_1PGAME_REMIX_PORTRAITS_FILE], kRemixCssPortraitOffset[fkind]));
+decomp/src/mn/mnplayers/mnplayers1ptraining.c:DObjGetStruct(fighter_gobj)->scale.vec.f.x = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mnplayers/mnplayers1ptraining.c:DObjGetStruct(fighter_gobj)->scale.vec.f.y = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mnplayers/mnplayers1ptraining.c:DObjGetStruct(fighter_gobj)->scale.vec.f.z = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mnplayers/mnplayers1ptraining.c:if (((u32)fkind >= REMIX_CSS_NUM_CHARACTERS) || (kRemixCssLogoOffset[fkind] == 0) || (kRemixCssNameOffset[fkind] == 0))
+decomp/src/mn/mnplayers/mnplayers1ptraining.c:return portraits[fkind];
+decomp/src/mn/mnplayers/mnplayers1ptraining.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayers1PTrainingFiles[0], kRemixCssNameOffset[fkind]));
+decomp/src/mn/mnplayers/mnplayers1ptraining.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayers1PTrainingFiles[0], name_offsets[fkind]));
+decomp/src/mn/mnplayers/mnplayers1ptraining.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayers1PTrainingFiles[3], emblem_offsets[fkind]));
+decomp/src/mn/mnplayers/mnplayers1ptraining.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayers1PTrainingFiles[3], kRemixCssLogoOffset[fkind]));
+decomp/src/mn/mnplayers/mnplayers1ptraining.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayers1PTrainingFiles[MN_PLAYERS_1P_TRAINING_REMIX_PORTRAITS_FILE], kRemixCssPortraitOffset[fkind]));
+decomp/src/mn/mnplayers/mnplayersvs.c:/* ftport.c points costume_row at dFTParamCostumeIDs[fkind], which is past the end of the table for
+decomp/src/mn/mnplayers/mnplayersvs.c:DObjGetStruct(fighter_gobj)->scale.vec.f.x = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mnplayers/mnplayersvs.c:DObjGetStruct(fighter_gobj)->scale.vec.f.y = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mnplayers/mnplayersvs.c:DObjGetStruct(fighter_gobj)->scale.vec.f.z = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mnplayers/mnplayersvs.c:if (((u32)fkind >= REMIX_CSS_NUM_CHARACTERS) || (kRemixCssLogoOffset[fkind] == 0) || (kRemixCssNameOffset[fkind] == 0))
+decomp/src/mn/mnplayers/mnplayersvs.c:return portraits[fkind];
+decomp/src/mn/mnplayers/mnplayersvs.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayersVSFiles[0], kRemixCssNameOffset[fkind]));
+decomp/src/mn/mnplayers/mnplayersvs.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayersVSFiles[0], name_offsets[fkind]));
+decomp/src/mn/mnplayers/mnplayersvs.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayersVSFiles[2], emblem_offsets[fkind]));
+decomp/src/mn/mnplayers/mnplayersvs.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayersVSFiles[2], kRemixCssLogoOffset[fkind]));
+decomp/src/mn/mnplayers/mnplayersvs.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayersVSFiles[8], kRemixCssPortraitOffset[fkind] + MNREMIX_CSS_TOKEN_FLASH_DELTA));
+decomp/src/mn/mnplayers/mnplayersvs.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayersVSFiles[8], kRemixCssPortraitOffset[fkind]));
+decomp/src/mn/mnplayers/mnplayersvs.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNPlayersVSFiles[8], kRemixCssPortraitOffset[fkind]));
+decomp/src/mn/mnplayers/mnplayersvs.c:switch (kRemixRoster[fkind].variant_type)
+decomp/src/mn/mnplayers/mnplayersvs.c:while (mnRemixTwelveCBCustomRandomIsKept(fkind, gmRemixToggle(variant_random), kRemixRoster[fkind].variant_type) == 0);
+decomp/src/mn/mnplayers/mnremixbonusmodes.c:records[fkind] = mnRemixBonusModesGetRecord(mode, fkind);
+decomp/src/mn/mnplayers/mnremixcss.c:if (((u32)fkind >= REMIX_CSS_NUM_CHARACTERS) || (kRemixCssCircleSize[fkind] <= 0.0F))
+decomp/src/mn/mnplayers/mnremixcss.c:if (((u32)fkind >= REMIX_CSS_NUM_CHARACTERS) || (kRemixCssSelectionAction[fkind] == 0))
+decomp/src/mn/mnplayers/mnremixcss.c:return (s32)kRemixCssSelectionAction[fkind];
+decomp/src/mn/mnplayers/mnremixcss.c:return kRemixCssCircleSize[fkind];
+decomp/src/mn/mnplayers/mnremixcssindicators.c:FTData *data = dFTManagerDataFiles[fkind];
+decomp/src/mn/mnplayers/mnremixcssindicators.c:MNRemixCssVariantIcon flag = mnRemixCssVariantIconKind(kRemixRoster[fkind].variant_type, fkind);
+decomp/src/mn/mnplayers/mnremixcssindicators.c:MNRemixCssVariantIcon flag = mnRemixCssVariantIconKind(kRemixRoster[fkind].variant_type, fkind);
+decomp/src/mn/mnplayers/mnremixcsstoken.c:sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, portraits_file, kRemixCssPortraitOffset[fkind] + MNREMIX_CSS_TOKEN_FLASH_DELTA));
+decomp/src/mn/mnvsmode/mnvsresults.c:DObjGetStruct(fighter_gobj)->scale.vec.f.x = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mnvsmode/mnvsresults.c:DObjGetStruct(fighter_gobj)->scale.vec.f.y = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mnvsmode/mnvsresults.c:DObjGetStruct(fighter_gobj)->scale.vec.f.z = dSCSubsysFighterScales[fkind];
+decomp/src/mn/mnvsmode/mnvsresults.c:mnVSResultsMakeString(names[fkind], pos_x[fkind], 180.0F, 0, scales[fkind]);
+decomp/src/mv/mvopening/mvopeningroom.c:DObjGetStruct(gobj)->scale.vec.f.x = scales[fkind].x;
+decomp/src/mv/mvopening/mvopeningroom.c:DObjGetStruct(gobj)->scale.vec.f.y = scales[fkind].y;
+decomp/src/mv/mvopening/mvopeningroom.c:DObjGetStruct(gobj)->scale.vec.f.z = scales[fkind].z;
+decomp/src/mv/mvopening/mvopeningroom.c:DObjGetStruct(gobj)->translate.vec.f.x = translates[fkind].x * 30.0F;
+decomp/src/mv/mvopening/mvopeningroom.c:DObjGetStruct(gobj)->translate.vec.f.y = translates[fkind].y * 30.0F;
+decomp/src/mv/mvopening/mvopeningroom.c:DObjGetStruct(gobj)->translate.vec.f.z = translates[fkind].z * 30.0F;
+decomp/src/sc/sc1pmode/sc1pbonusstage.c:gSCManagerBackupData.spgame_records[fkind].bonus1_task_count = SCBATTLE_BONUSGAME_TASK_MAX;
+decomp/src/sc/sc1pmode/sc1pbonusstage.c:gSCManagerBackupData.spgame_records[fkind].bonus1_task_count = gSCManagerSceneData.bonus_tasks_complete;
+decomp/src/sc/sc1pmode/sc1pbonusstage.c:gSCManagerBackupData.spgame_records[fkind].bonus1_time = gSCManagerBattleState->time_passed;
+decomp/src/sc/sc1pmode/sc1pbonusstage.c:gSCManagerBackupData.spgame_records[fkind].bonus2_task_count = SCBATTLE_BONUSGAME_TASK_MAX;
+decomp/src/sc/sc1pmode/sc1pbonusstage.c:gSCManagerBackupData.spgame_records[fkind].bonus2_task_count = gSCManagerSceneData.bonus_tasks_complete;
+decomp/src/sc/sc1pmode/sc1pbonusstage.c:gSCManagerBackupData.spgame_records[fkind].bonus2_time = gSCManagerBattleState->time_passed;
+decomp/src/sc/sc1pmode/sc1pbonusstage.c:if (gSCManagerBackupData.spgame_records[fkind].bonus1_task_count < gSCManagerSceneData.bonus_tasks_complete)
+decomp/src/sc/sc1pmode/sc1pbonusstage.c:if (gSCManagerBackupData.spgame_records[fkind].bonus2_task_count < gSCManagerSceneData.bonus_tasks_complete)
+decomp/src/sc/sc1pmode/sc1pbonusstage.c:if (gSCManagerBattleState->time_passed < gSCManagerBackupData.spgame_records[fkind].bonus1_time)
+decomp/src/sc/sc1pmode/sc1pbonusstage.c:if (gSCManagerBattleState->time_passed < gSCManagerBackupData.spgame_records[fkind].bonus2_time)
+decomp/src/sc/sc1pmode/sc1pbonusstage.c:standard_record = &gSCManagerBackupData.spgame_records[fkind];
+decomp/src/sc/sc1pmode/sc1pchallenger.c:DObjGetStruct(fighter_gobj)->scale.vec.f.x = dSCSubsysFighterScales[fkind];
+decomp/src/sc/sc1pmode/sc1pchallenger.c:DObjGetStruct(fighter_gobj)->scale.vec.f.y = dSCSubsysFighterScales[fkind];
+decomp/src/sc/sc1pmode/sc1pchallenger.c:DObjGetStruct(fighter_gobj)->scale.vec.f.z = dSCSubsysFighterScales[fkind];
+decomp/src/sc/sc1pmode/sc1pintro.c:*cobj_desc = cobj_descs[fkind][cobj_id];
+decomp/src/sc/sc1pmode/sc1pintro.c:gcAddCObjCamAnimJoint(cobj, lbRelocGetFileData(AObjEvent32*, sSC1PIntroFiles[0], camanim_joints[fkind]), 0.0F);
+decomp/src/sc/sc1pmode/sc1pmanager.c:if (gSCManagerBackupData.spgame_records[fkind].bonus1_task_count == SCBATTLE_BONUSGAME_TASK_MAX) // Check if fighter has broken all targets
+decomp/src/sc/sc1pmode/sc1pmanager.c:if (gSCManagerBackupData.spgame_records[fkind].bonus2_task_count == SCBATTLE_BONUSGAME_TASK_MAX) // Check if fighter has boarded all platforms
+decomp/src/sc/sc1pmode/sc1premixallstarrestportraits.c:portrait->texels = sc1PRemixAllstarRestGetTexels(lbRelocGetFileData(Sprite*, portrait_file, kRemixCssPortraitOffset[fkind]));
+decomp/src/sc/sc1pmode/sc1premixbonus3.c:record = &gSCManagerBackupData.spgame_records[fkind];
+decomp/src/sc/sc1pmode/sc1premixhrcrecord.c:gSCManagerBackupData.spgame_records[fkind].hrc_distance = (u32)distance;
+decomp/src/sc/sc1pmode/sc1premixhrcrecord.c:return (s32)gSCManagerBackupData.spgame_records[fkind].hrc_distance;
+decomp/src/sc/sc1pmode/sc1premixhrcrecord.c:verdict = sc1PRemixHrcRecordVerdict(gSCManagerBackupData.spgame_records[fkind].hrc_distance, (unsigned int)distance);
+decomp/src/sc/sc1pmode/sc1premixmultiman.c:return &gSCManagerBackupData.spgame_records[fkind].cruel_kos;
+decomp/src/sc/sc1pmode/sc1premixmultiman.c:return &gSCManagerBackupData.spgame_records[fkind].multiman_kos;
+decomp/src/sc/sc1pmode/sc1premixscore.c:record = &gSCManagerBackupData.spgame_records[fkind];
+decomp/src/sc/sccommon/scremixvsdemo.c:return kRemixRoster[fkind].variant_type == REMIX_VARIANT_NA;

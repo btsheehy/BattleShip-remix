@@ -318,6 +318,16 @@ float port_fighter_css_spotlight_scale(int fkind)
     return 1.5f;
 }
 
+void *port_fighter_css_attack1_motion_desc(int fkind, int track)
+{
+    if (const auto *r = get(fkind)) {
+        if (r->css_attack1_motion_descs != nullptr) {
+            return static_cast<void **>(r->css_attack1_motion_descs)[track];
+        }
+    }
+    return nullptr;
+}
+
 int port_fighter_custom_capture_action(int fkind)
 {
     if (const auto *r = get(fkind)) return r->custom_capture_action;

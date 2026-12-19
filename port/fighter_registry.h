@@ -305,6 +305,10 @@ const unsigned char        *port_fighter_charge_smash_frames(int fkind);
 int                         port_fighter_costume_count(int fkind);
 float                       port_fighter_css_spotlight_scale(int fkind);
 
+/* CSS attack-1 motion descriptor row of a fighter ([track] entries, 8 per row in
+ * dMNCharactersAttack1MotionDescs). Returns NULL when the fighter has none. */
+void                       *port_fighter_css_attack1_motion_desc(int fkind, int track);
+
 /* SR custom capture-action accessors. _action returns the grabbed-opponent
  * action override for a grabber fkind (0 = none, use vanilla CapturePulled).
  * _dk_interrupt runs the grabber's break-out-skip routine and returns nonzero
