@@ -6,7 +6,3 @@
 	path = torch
 	url = https://github.com/lucasliet/Torch-remix.git
 	branch = feature/remix-port
-[submodule "decomp"]
-	path = decomp
-	url = https://github.com/lucasliet/ssb-decomp-re-remix.git
-	branch = feature/remix-port
