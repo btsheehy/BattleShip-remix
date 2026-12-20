@@ -12,11 +12,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define REMIX_CSS_NUM_CHARACTERS 97
+#define REMIX_CSS_NUM_CHARACTERS 98  /* 97 Remix ids + Rio (0x61) */
 #define REMIX_CSS_NUM_SLIDE_PORTRAITS 12
 #define REMIX_CSS_NUM_ROWS 3
 #define REMIX_CSS_NUM_COLUMNS 10
-#define REMIX_CSS_NUM_SLOTS 30
+#define REMIX_CSS_NUM_SLOTS 31  /* 30 Remix slots + Rio */
 #define REMIX_CSS_NUM_BONUS_CHARS 10
 #define REMIX_CSS_START_X 29
 #define REMIX_CSS_START_Y 34
@@ -63,6 +63,7 @@ static const uint8_t kRemixCssSlotIds[REMIX_CSS_NUM_SLOTS] = {
     0x39,  /* slot 28 MTWO */
     0x3A,  /* slot 29 MARTH */
     0x44,  /* slot 30 BANJO */
+    0x61,  /* slot 31 RIO (id past the Remix roster) */
 };
 static const uint8_t kRemixCssBonusIds[REMIX_CSS_NUM_BONUS_CHARS] = {
     0x22,  /* bonus 1 DSAMUS */
@@ -203,6 +204,9 @@ static const uint32_t kRemixCssPortraitOffset[REMIX_CSS_NUM_CHARACTERS] = {
     0x26B78,  /* 0x5E NBANJO */
     0x2BF20,  /* 0x5F NPEACH */
     0x2AE68,  /* 0x60 NCRASH */
+    /* Rio appended to the portrait sheet by tools/ (see docs_src/RIO_PORTRAIT.md): 24x24
+     * portrait at the end of reloc_misc/file_2565, flash image 0x860 later. */
+    0x30AA8,  /* 0x61 RIO */
 };
 static const uint32_t kRemixCssNameOffset[REMIX_CSS_NUM_CHARACTERS] = {
     0x1838,  /* 0x00 MARIO */
