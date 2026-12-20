@@ -310,7 +310,8 @@ struct LBBackupData
 	u16 vs_total_battles;		// Total amount of VS games played?
 	u8 error_flags;		   		// Some kind of anti-piracy/anti-tempering measure?
 	u8 boot;                    // How many times the game has successfully booted to the title screen
-	u16 signature;              // ??? expected to be 0x29A, never actually written however
+	u16 signature;              // Save format version (LBBACKUP_VERSION). Was the magic 0x29A; a save of another
+	                            // version is rejected and replaced by the defaults.
 	s32 checksum; 				// Checksum of save data
 };
 

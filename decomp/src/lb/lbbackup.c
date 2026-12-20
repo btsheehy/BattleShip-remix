@@ -33,7 +33,7 @@ s32 lbBackupCreateChecksum(LBBackupData *backup)
 // 0x800D45A4
 sb32 lbBackupIsChecksumValid(void)
 {
-    if ((lbBackupCreateChecksum(&gSCManagerBackupData) == gSCManagerBackupData.checksum) && (gSCManagerBackupData.signature == 666)) // :otstare:
+    if ((lbBackupCreateChecksum(&gSCManagerBackupData) == gSCManagerBackupData.checksum) && (gSCManagerBackupData.signature == LBBACKUP_VERSION))
     {
         return TRUE;
     }
@@ -43,6 +43,7 @@ sb32 lbBackupIsChecksumValid(void)
 // 0x800D45F4
 void lbBackupWrite(void)
 {
+    gSCManagerBackupData.signature = LBBACKUP_VERSION;
     gSCManagerBackupData.checksum = lbBackupCreateChecksum(&gSCManagerBackupData);
     syDmaWriteSram(&gSCManagerBackupData, ALIGN(sizeof(LBBackupData),  0x0), sizeof(LBBackupData));
     syDmaWriteSram(&gSCManagerBackupData, ALIGN(sizeof(LBBackupData), 0x10), sizeof(LBBackupData));

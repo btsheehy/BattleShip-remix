@@ -521,7 +521,7 @@ LBBackupData dSCManagerDefaultBackupData =
 	0,												// Total number of games played in VS Mode
 	0,												// Anti-Piracy measures mask; this is where the "penalties" are stored
 	0,												// Boot count
-	0x29A,											// Signature?
+	LBBACKUP_VERSION,								// Save format version (signature slot)
 	0												// Checksum of all previous save data struct members' values
 };
 

@@ -1,6 +1,11 @@
 #ifndef _LBDEF_H_
 #define _LBDEF_H_
 
+/* Save format version stored in LBBackupData.signature. Bump it whenever the layout or the meaning of a
+ * field changes: a save written by another version is rejected and replaced by the defaults (no
+ * migration). */
+#define LBBACKUP_VERSION 2
+
 #define LBRELOC_CACHE_ALIGN(x) 			(((x) + 0xF) & ~0xF)
 
 #define LBPARTICLE_BANKS_NUM_MAX        8
