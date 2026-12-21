@@ -33,6 +33,11 @@ static void testGridTokenRestsAtStartXPlus12AndStartYPlus14(void)
     mnRemixCssTokenRestPosition(29, &pos_x, &pos_y);
     CHECK_EQ(41 + (24 * 9), pos_x);
     CHECK_EQ(48 + (24 * 2), pos_y);
+
+    /* Rio's extra row starts at x 39, y 104, so its token rests at (39 + 12, 104 + 14) */
+    mnRemixCssTokenRestPosition(30, &pos_x, &pos_y);
+    CHECK_EQ(51, pos_x);
+    CHECK_EQ(118, pos_y);
 }
 
 static void testBookendTokensRestAtTheirFixedSpots(void)
@@ -58,7 +63,7 @@ static void testSlotOutOfRangeReadsAsTheFirstCell(void)
     CHECK_EQ(41, pos_x);
     CHECK_EQ(48, pos_y);
 
-    mnRemixCssTokenRestPosition(32, &pos_x, &pos_y);
+    mnRemixCssTokenRestPosition(40, &pos_x, &pos_y);
     CHECK_EQ(41, pos_x);
     CHECK_EQ(48, pos_y);
 }
@@ -76,6 +81,13 @@ static void testGridEdgeBoxIsA24PixelCellFromStartXPlus12(void)
     mnRemixCssTokenEdgeBox(24, &edge_x, &edge_y, &width, &height);
     CHECK_EQ(41 + (24 * 4), edge_x);
     CHECK_EQ(46 + (24 * 2), edge_y);
+
+    /* Rio's cell: x 39 + 12, y 104 + 12 */
+    mnRemixCssTokenEdgeBox(30, &edge_x, &edge_y, &width, &height);
+    CHECK_EQ(51, edge_x);
+    CHECK_EQ(116, edge_y);
+    CHECK_EQ(24, width);
+    CHECK_EQ(24, height);
 }
 
 static void testBookendEdgeBoxesAre15By72(void)

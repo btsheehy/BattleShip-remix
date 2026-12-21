@@ -93,3 +93,58 @@ changed (two bytes); every stock chain target is unchanged.
   fixup regions (none) in the stock and the extended payload, so the appended texture is left alone
   and the chain walk's texture fixup cannot mistake the new chain words for a `G_SETTIMG`.
 - All other `.o2r` members are byte-identical after the rewrite.
+
+## Where the portrait is drawn
+
+Rio is slot 30 of `kRemixCssSlotIds`, the one slot past the 3x10 Remix grid. A 4th grid row is not
+possible: row 4 starts at y 116 and the player panel cards start at y 126, 10 units later, while a
+cell is 24 units tall and its token needs the whole cell to be hit. So the port adds one extra row
+under the grid with a single entry, in the first grid column:
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `REMIX_CSS_NUM_GRID_SLOTS` | 30 | the 3x10 cells of the Remix asm |
+| `REMIX_CSS_EXTRA_ROW_X` | 39 | left edge of the extra row (`START_VISUAL + START_X`) |
+| `REMIX_CSS_EXTRA_ROW_Y` | 104 | top edge of the extra row |
+| `REMIX_CSS_NUM_SLOTS` | 31 | 30 grid slots + Rio |
+| `REMIX_CSS_BOOKEND_BONUS_PORTRAIT` | 32 | `REMIX_CSS_NUM_SLOTS + 1` |
+| `REMIX_CSS_BOOKEND_RANDOM_PORTRAIT` | 33 | `REMIX_CSS_NUM_SLOTS + 2` |
+
+The bookend portrait numbers move from 30 and 31 to 32 and 33: with Rio at 30 the old numbers named
+her cell, so the two bookends slid to grid columns instead of their own (`mnRemixCssSlideRulesColumn`).
+The port keeps the Remix asm's numbering in `MNREMIX_CSS_BONUS_BOOKEND_SLOT` /
+`MNREMIX_CSS_RANDOM_BOOKEND_SLOT` and `MNREMIX_CSS_TOKEN_BONUS_SLOT` /
+`MNREMIX_CSS_TOKEN_RANDOM_SLOT`, all updated to the new numbers.
+
+The extra row is port-only: every function that reads it is in a file guarded by
+`#if defined(PORT) && defined(REGION_REMIX)` (`mnremixcss.c`, `mnremixcsstokenrules.c`,
+`mnremixcsssliderules.c`, `mnplayersvs.c`), and with `REGION_REMIX` unset the N64 path still draws
+slots 0..29 only.
+
+## Verification
+
+Frames of the VS character select (scene 16) on `DISPLAY=:99`, captured by the smoke-test harness
+and inspected as images:
+
+- `build/agent-shots/vs/grid_before/frame_100.png`, `frame_160.png`, `frame_195.png` (before the
+  change): 3 rows of 10 portraits at (39, 44), the bonus and Random bookends tall at the left and
+  right, the four player cards from y 126. No 4th row.
+- `build/agent-shots/vs/css1p_before/frame_120.png` (1P CSS, scene 17) and
+  `build/agent-shots/vs/training_before/frame_120.png` (Training CSS, scene 18): the same 3x10 grid,
+  which the extra row also applies to since they share `mnRemixCssCellX/Y`.
+- `build/agent-shots/vs/rio_check/frame_120.png`..`frame_500.png` (an earlier session): the VS CSS
+  with the Remix panels; the bookends were drawn inside the grid area, the bug the renumbering fixes.
+- `build/agent-shots/vs/final_460.png` (after the change): the grid is unchanged cell by cell except
+  for the idle animation phase of the portraits (e.g. Ness, `slot 12`), the bookends sit at their own
+  x (24 and 279), and the extra row occupies the band between the grid (ends at y 116) and the panel
+  cards (start at y 126).
+
+What the frames do **not** show: Rio's portrait. The archive the build runs against
+(`build/BattleShip-Remix.o2r`, staged by the POST_BUILD step from the ROM extraction) holds
+`reloc_misc/file_2565` with a payload of exactly `0x30AA8` bytes, so the sprite table entry at
+`0x30AA8` is past its end: the Rio portrait GObj is created at (39, 104) but its sprite has no bitmap
+(the port resolves the `bitmap` token to NULL), so nothing is drawn. The `BattleShip-Remix.o2r` in the
+repository root does carry the appended portrait (payload `0x317E0` bytes, Rio's Sprite at `0x30AA8`
+parsing as 24x24 with `bitmap` -> `0x30AEC` and `buf` -> `0x30AFC`), but it is a runtime copy that the
+build overwrites and the constraints of this task forbid editing archives. The cell is in place and
+will show the portrait as soon as the sheet with Rio's entry is the one the game loads.

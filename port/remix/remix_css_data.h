@@ -16,7 +16,8 @@
 #define REMIX_CSS_NUM_SLIDE_PORTRAITS 12
 #define REMIX_CSS_NUM_ROWS 3
 #define REMIX_CSS_NUM_COLUMNS 10
-#define REMIX_CSS_NUM_SLOTS 31  /* 30 Remix slots + Rio */
+/* 30 Remix slots + Rio, appended by hand: Rio has no entry in the public Remix asm. */
+#define REMIX_CSS_NUM_SLOTS 31
 #define REMIX_CSS_NUM_BONUS_CHARS 10
 #define REMIX_CSS_START_X 29
 #define REMIX_CSS_START_Y 34
@@ -24,8 +25,18 @@
 #define REMIX_CSS_PORTRAIT_WIDTH 24
 #define REMIX_CSS_PORTRAIT_HEIGHT 24
 #define REMIX_CSS_BOOKEND_WIDTH 15
-#define REMIX_CSS_BOOKEND_BONUS_PORTRAIT 30
-#define REMIX_CSS_BOOKEND_RANDOM_PORTRAIT 31
+/*
+ * Rio has no cell in the Remix grid: her portrait is the one entry of an extra row under it, in the first grid column
+ * (x 39), at y 104..128. A 4th grid row is not an option: row 4 starts at y 116 and the player panels start at y 126, 10
+ * units later, and the token of a cell needs the whole 24x24 cell to be hit. The row is a port-only addition; the three rows
+ * of the Remix asm are unchanged, so the N64 path keeps drawing slots 0..29.
+ */
+#define REMIX_CSS_NUM_GRID_SLOTS (REMIX_CSS_NUM_ROWS * REMIX_CSS_NUM_COLUMNS)
+#define REMIX_CSS_EXTRA_ROW_X (REMIX_CSS_START_VISUAL + REMIX_CSS_START_X)
+#define REMIX_CSS_EXTRA_ROW_Y 104
+/* Portrait numbering of the two bookends, past every grid portrait: the extra row takes 30 and 31, so they move to 32 and 33. */
+#define REMIX_CSS_BOOKEND_BONUS_PORTRAIT (REMIX_CSS_NUM_SLOTS + 1)
+#define REMIX_CSS_BOOKEND_RANDOM_PORTRAIT (REMIX_CSS_NUM_SLOTS + 2)
 #define REMIX_CSS_PORTRAIT_SCALE 0.8125f
 #define REMIX_CSS_PORTRAITS_FILE_ID 0xA05
 #define REMIX_CSS_IMAGES_FILE_ID 0xA06

@@ -6,13 +6,15 @@
 /*
  * Pure rules of the Remix character select tokens (src/CharacterSelect.asm): where a token rests on its portrait, the box
  * the placed token is held in, the offset a held token keeps from the hand, and the limits of the cursor. Slots are the
- * portrait numbering of the asm: 0 to 29 the grid, 30 the bonus bookend, 31 the Random bookend.
+ * portrait numbering of the CSS: 0 to 29 the 3x10 grid, 30 Rio's extra row (a port addition), 32 the bonus bookend and 33 the
+ * Random bookend (REMIX_CSS_BOOKEND_BONUS_PORTRAIT / _RANDOM_PORTRAIT). The Remix asm stops at 30 grid slots and numbers the
+ * bookends 30 and 31.
  */
 
 #define MNREMIX_CSS_TOKEN_GRID_COLUMNS 10
 #define MNREMIX_CSS_TOKEN_GRID_SLOTS 30
-#define MNREMIX_CSS_TOKEN_BONUS_SLOT 30
-#define MNREMIX_CSS_TOKEN_RANDOM_SLOT 31
+#define MNREMIX_CSS_TOKEN_BONUS_SLOT 32
+#define MNREMIX_CSS_TOKEN_RANDOM_SLOT 33
 
 /** Offset of a held token from the hand sprite (adjust_scaled_token_position_: TOKEN_X_OFFSET 12, TOKEN_Y_OFFSET -10). */
 #define MNREMIX_CSS_TOKEN_FOLLOW_X 12.0F

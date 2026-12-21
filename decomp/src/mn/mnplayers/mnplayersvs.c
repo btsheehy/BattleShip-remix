@@ -487,12 +487,8 @@ void func_ovl26_80132110(void)
 }
 
 #ifdef REGION_REMIX
-/* Remix CSS grid: 3 rows x 10 columns of 24x24 cells, CharacterSelect.asm:3570-3626. */
-#define MN_PLAYERS_VS_REMIX_GRID_LEFT (REMIX_CSS_START_VISUAL + REMIX_CSS_START_X)
-#define MN_PLAYERS_VS_REMIX_GRID_TOP (REMIX_CSS_START_VISUAL + REMIX_CSS_START_Y)
-#define MN_PLAYERS_VS_REMIX_GRID_WIDTH (REMIX_CSS_PORTRAIT_WIDTH * REMIX_CSS_NUM_COLUMNS)
-#define MN_PLAYERS_VS_REMIX_GRID_HEIGHT (REMIX_CSS_PORTRAIT_HEIGHT * REMIX_CSS_NUM_ROWS)
-
+/* The Remix grid (3 rows x 10 columns of 24x24 cells, CharacterSelect.asm:3570-3626), the extra row under it (Rio) and the
+ * two bookends share mnRemixCssCellX/Y; only the bookends are the VS screen's own. */
 f32 mnPlayersVSRemixCellX(s32 slot)
 {
 	if (slot == MNREMIX_CSS_BONUS_BOOKEND_SLOT)
@@ -503,7 +499,7 @@ f32 mnPlayersVSRemixCellX(s32 slot)
 	{
 		return (f32)MNREMIX_CSS_RANDOM_BOOKEND_X;
 	}
-	return (f32)(MN_PLAYERS_VS_REMIX_GRID_LEFT + (REMIX_CSS_PORTRAIT_WIDTH * (slot % REMIX_CSS_NUM_COLUMNS)));
+	return mnRemixCssCellX(slot);
 }
 
 f32 mnPlayersVSRemixCellY(s32 slot)
@@ -512,20 +508,13 @@ f32 mnPlayersVSRemixCellY(s32 slot)
 	{
 		return (f32)MNREMIX_CSS_BOOKEND_Y;
 	}
-	return (f32)(MN_PLAYERS_VS_REMIX_GRID_TOP + (REMIX_CSS_PORTRAIT_HEIGHT * (slot / REMIX_CSS_NUM_COLUMNS)));
+	return mnRemixCssCellY(slot);
 }
 
-/* Returns the slot whose cell contains (pos_x, pos_y), or -1 outside the grid. */
+/* Returns the slot whose cell contains (pos_x, pos_y), or -1 outside the grid and the extra row. */
 s32 mnPlayersVSRemixSlotAtPoint(s32 pos_x, s32 pos_y)
 {
-	s32 col = pos_x - MN_PLAYERS_VS_REMIX_GRID_LEFT;
-	s32 row = pos_y - MN_PLAYERS_VS_REMIX_GRID_TOP;
-
-	if ((col < 0) || (col >= MN_PLAYERS_VS_REMIX_GRID_WIDTH) || (row < 0) || (row >= MN_PLAYERS_VS_REMIX_GRID_HEIGHT))
-	{
-		return -1;
-	}
-	return ((row / REMIX_CSS_PORTRAIT_HEIGHT) * REMIX_CSS_NUM_COLUMNS) + (col / REMIX_CSS_PORTRAIT_WIDTH);
+	return mnRemixCssSlotAtPoint(pos_x, pos_y);
 }
 
 /* Remix slots store Remix character ids, which equal port fkinds. */

@@ -15,7 +15,7 @@
  * Puts a portrait off screen and adds the process that slides it in. The portrait keeps its slot in user_data.s.
  *
  * @param gobj Portrait GObj with its portrait sprite as first SObj.
- * @param slot Portrait number: 0..29 grid slots, 30 bonus bookend, 31 Random bookend.
+ * @param slot Portrait number: 0..29 the 3x10 grid, 30 Rio's extra row, 32 bonus bookend, 33 Random bookend.
  */
 extern void mnRemixCssSlideAttach(GObj *gobj, s32 slot);
 

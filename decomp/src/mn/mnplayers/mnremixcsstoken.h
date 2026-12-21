@@ -31,11 +31,11 @@ extern void mnRemixCssTokenScale(GObj *token);
 extern void mnRemixCssTokenFollow(GObj *token, GObj *cursor);
 
 /**
- * Slot a fighter's token rests on, in the portrait numbering of the asm: the grid cell of the fighter or of the fighter it is a
- * D-pad variant of, 30 for a bonus fighter, 31 for Random; any other fighter reads as slot 0.
+ * Slot a fighter's token rests on, in the portrait numbering of the CSS: the grid cell of the fighter or of the fighter it is a
+ * D-pad variant of, 32 for a bonus fighter, 33 for Random; any other fighter reads as slot 0.
  *
  * @param fkind Fighter kind, equal to the Remix id.
- * @return Slot 0 to 31.
+ * @return Slot 0 to 33.
  */
 extern s32 mnRemixCssTokenGetSlot(s32 fkind);
 

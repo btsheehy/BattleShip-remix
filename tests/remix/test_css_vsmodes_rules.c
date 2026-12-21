@@ -15,6 +15,7 @@
 #include "mn/mnplayers/mnremixgoalrules.h"
 #include "mn/mnplayers/mnremixtagteamcssrules.h"
 #include "mn/mnvsmode/mnremixvsmodereturnrules.h"
+#include "remix/remix_css_data.h"
 
 static void testTitleOffsetPerMode(void)
 {
@@ -194,9 +195,11 @@ static void testSlideColumnOfEachPortrait(void)
     CHECK_EQ(9, mnRemixCssSlideRulesColumn(9));
     CHECK_EQ(0, mnRemixCssSlideRulesColumn(10));
     CHECK_EQ(9, mnRemixCssSlideRulesColumn(29));
-    CHECK_EQ(MNREMIX_CSS_SLIDE_BONUS_COLUMN, mnRemixCssSlideRulesColumn(30));
-    CHECK_EQ(MNREMIX_CSS_SLIDE_RANDOM_COLUMN, mnRemixCssSlideRulesColumn(31));
-    CHECK_EQ(-1, mnRemixCssSlideRulesColumn(32));
+    /* Rio's extra row is column 1, the bookends keep their own columns past every grid portrait */
+    CHECK_EQ(0, mnRemixCssSlideRulesColumn(30));
+    CHECK_EQ(MNREMIX_CSS_SLIDE_BONUS_COLUMN, mnRemixCssSlideRulesColumn(REMIX_CSS_BOOKEND_BONUS_PORTRAIT));
+    CHECK_EQ(MNREMIX_CSS_SLIDE_RANDOM_COLUMN, mnRemixCssSlideRulesColumn(REMIX_CSS_BOOKEND_RANDOM_PORTRAIT));
+    CHECK_EQ(-1, mnRemixCssSlideRulesColumn(REMIX_CSS_BOOKEND_RANDOM_PORTRAIT + 1));
     CHECK_EQ(-1, mnRemixCssSlideRulesColumn(-1));
 }
 

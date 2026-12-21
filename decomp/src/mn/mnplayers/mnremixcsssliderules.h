@@ -16,7 +16,8 @@
 /**
  * Column of the slide tables for a portrait.
  *
- * @param slot Portrait number: 0..29 grid slots, 30 bonus bookend, 31 Random bookend.
+ * @param slot Portrait number: 0..29 the 3x10 grid, 30 Rio's extra row, 32 bonus bookend, 33 Random bookend
+ *             (REMIX_CSS_BOOKEND_BONUS_PORTRAIT / _RANDOM_PORTRAIT).
  * @return Column, 0..11, or -1 for a number that is not a portrait.
  */
 extern int mnRemixCssSlideRulesColumn(int slot);

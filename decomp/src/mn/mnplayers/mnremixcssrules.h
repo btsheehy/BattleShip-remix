@@ -14,8 +14,12 @@
 #define MNREMIX_CSS_BONUS_REPEAT_STEP 8
 #define MNREMIX_CSS_BONUS_REPEAT_IDLE (-1)
 
-/** Index of a bookend in the portrait numbering of the asm (BOOKEND_BONUS_PORTRAIT, one past the 30 grid slots). */
-#define MNREMIX_CSS_BONUS_BOOKEND_SLOT 30
+/**
+ * Index of a bookend in the portrait numbering of the CSS: BOOKEND_BONUS_PORTRAIT, one past every grid portrait. The Remix asm
+ * has 30 grid slots and numbers the bookends 30 and 31; the port adds Rio in an extra row (slot 30), so they are 32 and 33
+ * (REMIX_CSS_BOOKEND_BONUS_PORTRAIT / REMIX_CSS_BOOKEND_RANDOM_PORTRAIT in remix_css_data.h).
+ */
+#define MNREMIX_CSS_BONUS_BOOKEND_SLOT 32
 
 /** Left edge, top edge, width and height in screen units of the bonus bookend (portrait_x_position, draw_portraits_). */
 #define MNREMIX_CSS_BOOKEND_X 24
@@ -122,8 +126,8 @@ extern int mnRemixCssCursorPressesImage(float cursor_x, float cursor_y, float im
  */
 extern int mnRemixCssCpuCostumePanel(int own_panel, const int *is_cpu_panel, const int *is_cursor_over, int panel_count);
 
-/** Index of the Random bookend in the portrait numbering of the asm (BOOKEND_RANDOM_PORTRAIT, one past the bonus bookend). */
-#define MNREMIX_CSS_RANDOM_BOOKEND_SLOT 31
+/** Index of the Random bookend in the portrait numbering of the CSS (BOOKEND_RANDOM_PORTRAIT, one past the bonus bookend). */
+#define MNREMIX_CSS_RANDOM_BOOKEND_SLOT 33
 
 /** Left edge of the Random bookend: right of the grid (START_VISUAL + START_X + PORTRAIT_WIDTH * NUM_COLUMNS), same top and size as the bonus one. */
 #define MNREMIX_CSS_RANDOM_BOOKEND_X 279
