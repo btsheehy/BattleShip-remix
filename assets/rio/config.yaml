@@ -1,0 +1,35 @@
+# New character based on LINK (ssb64_model.py new): export this folder, edit it in Blender, import
+# [InternalFileTableOffsetBytes, InternalFileResourceOffsetBytes]
+offsets:
+  main: ["03A4", "0000"]
+  character: ["0004", "3FFFC"]
+
+definitions:
+  base_character: LINK
+  select_pose: 4
+  variant_type: NA
+
+name: "Rio"
+num_costumes: 4
+
+results:
+  name: "Rio"
+
+sounds:
+  "7FFE": announcer
+announcer_fgm: "7FFE"
+
+attributes:
+  run_speed: 100.0
+  dash_speed: 80.0
+  base_jump_height: 50
+  jumps: 3
+  jump_vel_x: 0.6
+  fall_speed: 20
+  fast_fall_speed: 110
+  air_speed_max: 40
+  gravity: 1.6
+  weight: 0.7
+
+# Files 6, 7, 8, 9 (LINK's)
+files: ["0xE2", "0x161", "0x145", "0x0"]

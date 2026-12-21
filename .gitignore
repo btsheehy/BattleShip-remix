@@ -53,6 +53,9 @@ asm/
 *.credits.metadata
 assets/*
 !assets/icon.png
+# Rio's vendored source assets (fighter files for the extra reloc entries)
+!assets/rio/
+!assets/rio/**
 !assets/icon.ico
 !assets/icon.icns
 !assets/icon-jp.png

@@ -44,6 +44,8 @@ typedef struct PortSynthFtSpec {
  * with port_fighter_synth_ft_destroy. Returns NULL if parent_fkind has no
  * registered FTData or on allocation failure. */
 struct FTData *port_fighter_synth_ft_create(int parent_fkind, const PortSynthFtSpec *spec);
+/* Copies the file ids a clone keeps from the parent (shield pose, special1..4). */
+void port_fighter_synth_fill_parent_files(int parent_fkind, PortSynthFtSpec *spec);
 
 /* Grows a vanilla fighter's main motion array in place to `count` rows: the
  * first `vanilla_count` rows stay as they are, the rest come from `rows` (Remix

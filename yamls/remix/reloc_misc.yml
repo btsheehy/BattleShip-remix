@@ -29912,3 +29912,24 @@ file_5454:
   file_id: 5454
   # compressed: False
   # decompressed_size: 0x6E0
+
+# Rio (Link clone) is not part of the stock Smash Remix ROM: these entries are
+# appended past the ROM's own file table. The blobs are the source assets in
+# assets/rio/ (from the Smash Remix +EXTRA project).
+RioKirbyHat:
+  type: SSB64:RIOEXTRA
+  source: assets/rio/kirby_hat/kirby_hat.bin
+  symbol: RioKirbyHat
+  file_id: 5455
+
+RioMain:
+  type: SSB64:RIOEXTRA
+  source: assets/rio/main.bin
+  symbol: RioMain
+  file_id: 5456
+
+RioCharacter:
+  type: SSB64:RIOEXTRA
+  source: assets/rio/character.bin
+  symbol: RioCharacter
+  file_id: 5457

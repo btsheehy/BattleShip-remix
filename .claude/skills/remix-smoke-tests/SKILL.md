@@ -55,8 +55,20 @@ Verification by running the real game headless with environment overrides, scree
 | `ai_recovery.sh [runs] [jobs] [frames]` | Level-9 CPU recovery measurement: `runs` four-CPU matches, 3 stocks, `SSB64_REMIX_AI_LOG`; prints `episodes= ok= ko= selfko= open=` per run and in total (`selfko` = KO episodes where the CPU's percent did not rise, `hit=0` in the log). Run with `bash`. |
 | `scene.sh <scene> <input> <name> [frames] [timeout_s]` | Boots any scene of the `SCKind` enum (`decomp/src/sc/scdef.h`): 9 VS mode menu, 16 VS CSS, 17 1P CSS, 18 Training CSS, 19/20 Bonus CSS, 24 VS results, 27 N64 logo, 52 1P game, 53 bonus stage, 54 Training, 55 Congratulations, 56 credits, 58 Data menu, 59 Sound Test, 61 Auto-Demo. Run it with `bash` (the skill folder is not writable from Bash, so no `chmod`). `inputs/chardata_lap.txt` with scene 58: A on Characters, then R through the fighters (Dedede at about frame 700). |
 | `sheet.py <name> [--step N] [--max N] [--crop x0,y0,x1,y1]` | Contact sheet `build/agent-shots/vs/<name>/sheet.png` (run with `.toolchain/host/venv/bin/python -I`). |
+| `peek.sh [--follow] [run \| agent]` | Watch a run from the terminal: no argument lists every run (agent, frame, age, last log line), a run name shows its newest frame path and log tail, `--follow` redraws as frames arrive, an agent name (`worktree X`, `session X`) filters to its runs. Reads the same files as the app's Peek panel. |
+| `peek_run.sh` | Sourced by `vs.sh` / `scene.sh` (not run alone): writes the run's record for a watcher, `run.json` (agent, session, worktree, command, pid, start/end), `frames.txt` and `latest.txt`, and links the run under the agent session's `peek/` directory. |
 
-Outputs: `build/agent-shots/vs/<name>/` with `frame_<n>.png`, `stdout.log`, `ssb64.log`, `save.bin`.
+Outputs: `build/agent-shots/vs/<name>/` with `frame_<n>.png`, `stdout.log`, `ssb64.log`, `save.bin`, and the run record a watcher reads: `run.json`, `frames.txt`, `latest.txt`, `peek.json`, `latest.png`.
+
+## Peeking at a run
+
+Every `vs.sh` / `scene.sh` run records itself, so a person (or another agent) can watch it without reading the log by hand:
+
+- `SHOT_EVERY=6 bash vs.sh 0,8 inputs/none.txt match 3000` captures a frame every 6 VI frames and keeps `latest.png` current.
+- `bash peek.sh` lists the runs; `bash peek.sh --follow match` redraws one as it plays.
+- In the Exaro app, the Peek icon in a session's bar opens a panel with the runs of that session and its subagents: the watched run's newest frame, its frame count, and whether it is still going (a run with nothing new for two minutes is marked stale).
+- A run started inside an agent links itself under the session's `peek/` directory (or `$EXARO_SUBAGENT_DIR/peek` for a subagent, `$PEEK_ROOT` to choose); the panel lists those links.
+- `parallel.sh` tags each job with the worktree as its agent, so parallel runs are told apart.
 
 The runs share `build/BattleShip.cfg.json`, and the game writes a Remix setting changed by an input (panel menu,
 Training, toggles) to it at once: later runs start with that setting. Copy the file before such a run and put it back
@@ -106,6 +118,7 @@ its jab combo; use the CPU item sweep instead.
 | `SSB64_INPUT_SCRIPT=<file>` | Controller script (format above) |
 | `SSB64_MAX_FRAMES=<n>` | Quit after n frames |
 | `SSB64_SCREENSHOT_FRAMES=a,b,...` / `SSB64_SCREENSHOT_DIR` | Screenshots (the scripts set them from `SHOTS`) |
+| `SSB64_SCREENSHOT_EVERY=<n>` | Capture every n-th frame instead of a frame list (`SHOT_EVERY=6` is ten a second): what a watcher wants. Each capture is also published as `<dir>/latest.png` with `<dir>/peek.json` beside it, atomically, so a viewer never reads half a frame. |
 | `SSB64_DUMP_FILE_ID=<id>` | Writes the decompressed reloc file to `build/debug_traces/port_file_<id>.bin` before its byte swap |
 
 ## Reading the results

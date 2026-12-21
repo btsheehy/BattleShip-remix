@@ -406,6 +406,24 @@ static void ftPortSetSynthFields(PortSynthFtOwned *owned, const PortSynthFtSpec 
     owned->submotion_count_slot = (s32)spec->submotion_count;
 }
 
+/* Fills the parts of a synth spec that come from the parent's FTData (the file ids a
+ * clone keeps: shield pose and the four special files). C++ callers cannot read
+ * FTData, so they ask for it here. */
+void port_fighter_synth_fill_parent_files(int parent_fkind, PortSynthFtSpec *spec)
+{
+    const FTData *parent = port_fighter_data(parent_fkind);
+
+    if (parent == NULL)
+    {
+        return;
+    }
+    spec->file_ids[4] = parent->file_shieldpose_id;
+    spec->file_ids[5] = parent->file_special1_id;
+    spec->file_ids[6] = parent->file_special2_id;
+    spec->file_ids[7] = parent->file_special3_id;
+    spec->file_ids[8] = parent->file_special4_id;
+}
+
 struct FTData *port_fighter_synth_ft_create(int parent_fkind, const PortSynthFtSpec *spec)
 {
     const FTData *parent = port_fighter_data(parent_fkind);

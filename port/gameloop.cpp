@@ -587,7 +587,13 @@ void PortGameInit(void)
  * Env vars:
  *   SSB64_SCREENSHOT_FRAMES=10,55,100  — frames to capture
  *   SSB64_SCREENSHOT_FRAMES=all        — capture every frame (heavy!)
+ *   SSB64_SCREENSHOT_EVERY=<n>         — capture every n-th frame (e.g. 6: ten a second)
  *   SSB64_SCREENSHOT_DIR=<path>        — output dir (default debug_traces/screenshots)
+ *
+ * Each capture is also published as <dir>/latest.png (atomically replaced), with
+ * <dir>/peek.json beside it: the frame, its count so far and the run's start time. That pair
+ * is what a viewer outside the game (the Exaro app's Peek panel) reads to watch the run, so
+ * it never has to guess which frame file is newest or whether one is still being written.
  *
  * When unset/empty, feature is OFF and adds only one bool check per frame.
  */
@@ -595,8 +601,16 @@ void PortGameInit(void)
 static bool sScreenshotInited = false;
 static bool sScreenshotEnabled = false;
 static bool sScreenshotAllFrames = false;
+static int sScreenshotEvery = 0;
 static std::unordered_set<int> sScreenshotFrames;
 static std::string sScreenshotDir;
+static int sScreenshotCount = 0;
+static long long sScreenshotStartedMs = 0;
+static std::unordered_set<int> sScreenshotTaken;
+/* The capture requested last and not published yet: a backend may write its PNG only at the
+ * next EndFrame (GL and Metal stage the read), so the file is checked for again next frame. */
+static int sScreenshotPendingFrame = -1;
+static std::string sScreenshotPendingPath;
 
 /**
  * Logs the shader programs Fast3D compiled on demand since the previous call, with their total compile
@@ -624,8 +638,10 @@ static void port_screenshot_init_once(void)
 	}
 	sScreenshotInited = true;
 
+	/* Either a frame list (or "all") or a stride enables capture; with neither, it stays off. */
 	const char *frames_env = std::getenv("SSB64_SCREENSHOT_FRAMES");
-	if (frames_env == nullptr || frames_env[0] == '\0') {
+	const char *every_env = std::getenv("SSB64_SCREENSHOT_EVERY");
+	if ((frames_env == nullptr || frames_env[0] == '\0') && (every_env == nullptr || every_env[0] == '\0')) {
 		sScreenshotEnabled = false;
 		return;
 	}
@@ -635,9 +651,9 @@ static void port_screenshot_init_once(void)
 		? dir_env
 		: "debug_traces/screenshots";
 
-	if (std::strcmp(frames_env, "all") == 0) {
+	if (frames_env != nullptr && std::strcmp(frames_env, "all") == 0) {
 		sScreenshotAllFrames = true;
-	} else {
+	} else if (frames_env != nullptr) {
 		/* Parse comma-separated integer list. Ignores malformed tokens. */
 		const char *p = frames_env;
 		while (*p != '\0') {
@@ -661,7 +677,14 @@ static void port_screenshot_init_once(void)
 		}
 	}
 
-	sScreenshotEnabled = sScreenshotAllFrames || !sScreenshotFrames.empty();
+	/* A stride keeps the cost the same as a frame list, spread evenly: what a watcher wants. */
+	if (every_env != nullptr && every_env[0] != '\0') {
+		int every = std::atoi(every_env);
+		sScreenshotEvery = every > 0 ? every : 0;
+	}
+
+	sScreenshotEnabled = sScreenshotAllFrames || sScreenshotEvery > 0 || !sScreenshotFrames.empty();
+	sScreenshotStartedMs = static_cast<long long>(port_log_uptime_ms());
 
 	if (sScreenshotEnabled) {
 		std::error_code ec;
@@ -673,6 +696,9 @@ static void port_screenshot_init_once(void)
 		if (sScreenshotAllFrames) {
 			port_log("SSB64: screenshot capture ENABLED (all frames) dir='%s'\n",
 				sScreenshotDir.c_str());
+		} else if (sScreenshotEvery > 0) {
+			port_log("SSB64: screenshot capture ENABLED (every %d frames) dir='%s'\n",
+				sScreenshotEvery, sScreenshotDir.c_str());
 		} else {
 			port_log("SSB64: screenshot capture ENABLED (%zu frames) dir='%s'\n",
 				sScreenshotFrames.size(), sScreenshotDir.c_str());
@@ -680,12 +706,67 @@ static void port_screenshot_init_once(void)
 	}
 }
 
+/* Publishes a finished capture as the run's latest frame for a watcher: the PNG is copied
+ * under a temporary name and renamed over latest.png (a rename is atomic, so a reader never
+ * sees half a file), then peek.json says which frame it is. */
+static void port_screenshot_publish_latest(const char *path, int frame)
+{
+	std::string latest = sScreenshotDir + "/latest.png";
+	std::string temp = latest + ".tmp";
+	std::error_code ec;
+	if (!std::filesystem::exists(path)) {
+		/* Not written yet (GL and Metal write the PNG at the next EndFrame): this frame's
+		 * capture stays pending and is published on the next call. */
+		sScreenshotPendingFrame = frame;
+		sScreenshotPendingPath = path;
+		return;
+	}
+	std::filesystem::copy_file(path, temp, std::filesystem::copy_options::overwrite_existing, ec);
+	if (ec) {
+		port_log("SSB64: screenshot: could not publish latest frame: %s\n", ec.message().c_str());
+		return;
+	}
+	std::filesystem::rename(temp, latest, ec);
+	if (ec) {
+		port_log("SSB64: screenshot: could not publish latest frame: %s\n", ec.message().c_str());
+		return;
+	}
+
+	char meta[512];
+	int n = std::snprintf(meta, sizeof(meta),
+		"{\"frame\": %d, \"shot\": %d, \"started_ms\": %lld, \"updated_ms\": %.0f, \"file\": \"frame_%d.png\"}\n",
+		frame, sScreenshotCount, sScreenshotStartedMs, port_log_uptime_ms(), frame);
+
+	/* Written whole under a temporary name too, for the same reason. */
+	std::string jsonPath = sScreenshotDir + "/peek.json";
+	std::string jsonTemp = jsonPath + ".tmp";
+	FILE *f = std::fopen(jsonTemp.c_str(), "wb");
+	if (f == nullptr) {
+		return;
+	}
+	std::fwrite(meta, 1, (size_t)n, f);
+	std::fclose(f);
+	std::filesystem::rename(jsonTemp, jsonPath, ec);
+}
+
 static void port_screenshot_maybe_capture(int frame)
 {
 	if (!sScreenshotEnabled) {
 		return;
 	}
-	if (!sScreenshotAllFrames && sScreenshotFrames.count(frame) == 0) {
+	/* A capture of the previous frame that the backend had not written yet: publish it now. */
+	if (sScreenshotPendingFrame >= 0) {
+		const int pending = sScreenshotPendingFrame;
+		const std::string path = sScreenshotPendingPath;
+		sScreenshotPendingFrame = -1;
+		sScreenshotPendingPath.clear();
+		port_screenshot_publish_latest(path.c_str(), pending);
+	}
+	bool due = sScreenshotAllFrames ||
+		(sScreenshotEvery > 0 && frame % sScreenshotEvery == 0) ||
+		(sScreenshotFrames.count(frame) != 0 && !sScreenshotTaken.count(frame));
+	/* A frame listed by name is always taken, even when it is not on the stride. */
+	if (!due) {
 		return;
 	}
 
@@ -695,7 +776,10 @@ static void port_screenshot_maybe_capture(int frame)
 
 	int ok = portFastCaptureBackbufferPNG(path);
 	if (ok) {
+		sScreenshotCount++;
+		sScreenshotTaken.insert(frame);
 		port_log("SSB64: screenshot frame %d -> %s\n", frame, path);
+		port_screenshot_publish_latest(path, frame);
 	} else {
 		port_log("SSB64: screenshot frame %d FAILED -> %s\n", frame, path);
 	}

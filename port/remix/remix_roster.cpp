@@ -52,6 +52,13 @@ constexpr int kFirstRelocatedAttributesFkind = 13;
 constexpr int kLastRelocatedAttributesFkind = 25;
 constexpr uint32_t kEntryActionRowSize = 8;
 constexpr int kFirstVanillaMenuZoomFkind = 12;
+/* Rio's files are extra reloc table entries appended past the stock Remix ROM
+ * (yamls/remix/reloc_misc.yml, SSB64:RIOEXTRA): RIO_KIRBY_HAT, RIO_MAIN, RIO_CHARACTER.
+ * Rio is a Link clone, so his FTData starts from Link's. */
+constexpr uint32_t kRioKirbyHatFileId = 5455;
+constexpr uint32_t kRioMainFileId = 5456;
+constexpr uint32_t kRioCharacterFileId = 5457;
+constexpr int kRioFkind = 0x61;  /* first id past the Remix roster (0x00..0x60) */
 constexpr int kLastVanillaMenuZoomFkind = 26;
 
 /* Field offsets inside one 0x80-byte record (see docs/remix/torch_factories.md). */
@@ -437,6 +444,48 @@ bool bindKirbyCopyActions(const std::vector<uint8_t> &bytes)
 
 } /* namespace */
 
+/* Rio: a Link clone whose files are extra reloc entries (not in the stock Remix ROM).
+ * His FTData clones Link's and points at those entries; the descriptor clones Link's
+ * too. Registered after the Remix roster so a Remix fighter never takes his id. */
+static bool registerRioFighter()
+{
+    static SynthFighter Rio;
+    PortSynthFtSpec spec{};
+    const FighterDescriptor *parent = port_fighter_descriptor(5 /* nFTKindLink */);
+
+    if (parent == nullptr || parent->ft_data == nullptr) {
+        spdlog::error("rio: Link is not registered");
+        return false;
+    }
+    port_fighter_synth_fill_parent_files(5 /* nFTKindLink */, &spec);
+    spec.file_ids[0] = kRioMainFileId;      /* main: model, attributes, textures */
+    spec.file_ids[3] = kRioMainFileId;      /* model */
+    spec.o_attributes = 0x708;              /* Rio's attributes block (assets/rio/config.yaml) */
+    spec.file_main_size = 0;
+    spec.file_anim_size = 0;
+    spec.mainmotion = nullptr;
+    spec.mainmotion_count = 0;
+    spec.submotion = nullptr;
+    spec.submotion_count = 0;
+
+    Rio.remix_id = kRioFkind;
+    Rio.name = "Rio";
+    Rio.ft_data.reset(port_fighter_synth_ft_create(5 /* nFTKindLink */, &spec));
+    if (!Rio.ft_data) {
+        spdlog::error("rio: could not build FTData");
+        return false;
+    }
+    Rio.descriptor = *parent;
+    Rio.descriptor.parent_fkind = 5;
+    Rio.descriptor.ft_data = Rio.ft_data.get();
+    Rio.descriptor.scale = 1.33f;
+    Rio.descriptor.results_name = "Rio";
+    Rio.descriptor.kirby_hat_id = (int)kRioKirbyHatFileId;
+    port_fighter_register(kRioFkind, &Rio.descriptor);
+    spdlog::info("rio: registered fkind 0x{:02X} (main {} character {})", kRioFkind, kRioMainFileId, kRioCharacterFileId);
+    return true;
+}
+
 bool remix_roster_load()
 {
     if (!sSynthFighters.empty()) {
@@ -471,6 +520,7 @@ bool remix_roster_load()
     }
     spdlog::info("remix_roster: registered {} synth fighters (remix ids 0x{:02X}..0x{:02X}, 0x{:02X} skipped)",
                  sSynthFighters.size(), kFirstSynthRemixId, kLastSynthRemixId, kUnusedCloneRemixId);
+    registerRioFighter();
     return true;
 }
 

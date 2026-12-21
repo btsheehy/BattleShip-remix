@@ -5465,4 +5465,7 @@ const char* const gRelocFileTable[RELOC_FILE_COUNT] = {
 	"reloc_misc/file_5452", /* 5452 */
 	"reloc_misc/file_5453", /* 5453 */
 	"reloc_misc/file_5454", /* 5454 */
+	"reloc_misc/RioKirbyHat", /* 5455 */
+	"reloc_misc/RioMain", /* 5456 */
+	"reloc_misc/RioCharacter", /* 5457 */
 };
