@@ -884,6 +884,10 @@ void lbCommonAddFighterPartsFigatree(DObj *root_dobj, void **figatree, f32 anim_
 {
     DObj *current_dobj = root_dobj;
 #ifdef PORT
+    if (figatree == NULL)
+    {
+        return;
+    }
     void **figatree_start = figatree;
     s32 joints_walked = 0;
     s32 joints_bound  = 0;

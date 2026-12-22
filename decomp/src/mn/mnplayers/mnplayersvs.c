@@ -487,8 +487,12 @@ void func_ovl26_80132110(void)
 }
 
 #ifdef REGION_REMIX
-/* The Remix grid (3 rows x 10 columns of 24x24 cells, CharacterSelect.asm:3570-3626), the extra row under it (Rio) and the
- * two bookends share mnRemixCssCellX/Y; only the bookends are the VS screen's own. */
+/* Remix CSS grid: 3 rows x 10 columns of 24x24 cells, CharacterSelect.asm:3570-3626. */
+#define MN_PLAYERS_VS_REMIX_GRID_LEFT (REMIX_CSS_START_VISUAL + REMIX_CSS_START_X)
+#define MN_PLAYERS_VS_REMIX_GRID_TOP (REMIX_CSS_START_VISUAL + REMIX_CSS_START_Y)
+#define MN_PLAYERS_VS_REMIX_GRID_WIDTH (REMIX_CSS_PORTRAIT_WIDTH * REMIX_CSS_NUM_COLUMNS)
+#define MN_PLAYERS_VS_REMIX_GRID_HEIGHT (REMIX_CSS_PORTRAIT_HEIGHT * REMIX_CSS_NUM_ROWS)
+
 f32 mnPlayersVSRemixCellX(s32 slot)
 {
 	if (slot == MNREMIX_CSS_BONUS_BOOKEND_SLOT)
@@ -499,7 +503,7 @@ f32 mnPlayersVSRemixCellX(s32 slot)
 	{
 		return (f32)MNREMIX_CSS_RANDOM_BOOKEND_X;
 	}
-	return mnRemixCssCellX(slot);
+	return (f32)(MN_PLAYERS_VS_REMIX_GRID_LEFT + (REMIX_CSS_PORTRAIT_WIDTH * (slot % REMIX_CSS_NUM_COLUMNS)));
 }
 
 f32 mnPlayersVSRemixCellY(s32 slot)
@@ -508,13 +512,20 @@ f32 mnPlayersVSRemixCellY(s32 slot)
 	{
 		return (f32)MNREMIX_CSS_BOOKEND_Y;
 	}
-	return mnRemixCssCellY(slot);
+	return (f32)(MN_PLAYERS_VS_REMIX_GRID_TOP + (REMIX_CSS_PORTRAIT_HEIGHT * (slot / REMIX_CSS_NUM_COLUMNS)));
 }
 
-/* Returns the slot whose cell contains (pos_x, pos_y), or -1 outside the grid and the extra row. */
+/* Returns the slot whose cell contains (pos_x, pos_y), or -1 outside the grid. */
 s32 mnPlayersVSRemixSlotAtPoint(s32 pos_x, s32 pos_y)
 {
-	return mnRemixCssSlotAtPoint(pos_x, pos_y);
+	s32 col = pos_x - MN_PLAYERS_VS_REMIX_GRID_LEFT;
+	s32 row = pos_y - MN_PLAYERS_VS_REMIX_GRID_TOP;
+
+	if ((col < 0) || (col >= MN_PLAYERS_VS_REMIX_GRID_WIDTH) || (row < 0) || (row >= MN_PLAYERS_VS_REMIX_GRID_HEIGHT))
+	{
+		return -1;
+	}
+	return ((row / REMIX_CSS_PORTRAIT_HEIGHT) * REMIX_CSS_NUM_COLUMNS) + (col / REMIX_CSS_PORTRAIT_WIDTH);
 }
 
 /* Remix slots store Remix character ids, which equal port fkinds. */
@@ -644,7 +655,7 @@ static void mnPlayersVSMakeTwelveCBVariantIndicator(GObj *portrait_gobj, s32 fki
 	f32 scale = MNPLAYERSVS_TWELVECB_FLAG_SCALE;
 	SObj *sobj;
 
-	switch (kRemixRoster[fkind].variant_type)
+	switch (((u32)fkind < ARRAY_COUNT(kRemixRoster)) ? kRemixRoster[fkind].variant_type : REMIX_VARIANT_NA)
 	{
 	case REMIX_VARIANT_J:
 		offset = MNPLAYERSVS_TWELVECB_FLAG_J_OFFSET;
@@ -992,7 +1003,7 @@ static int mnPlayersVSTwelveCBPickRandomFkind(void)
 	{
 		fkind = mnRemixRandomIntSafe(REMIX_CSS_NUM_CHARACTERS);
 	}
-	while (mnRemixTwelveCBCustomRandomIsKept(fkind, gmRemixToggle(variant_random), kRemixRoster[fkind].variant_type) == 0);
+	while (mnRemixTwelveCBCustomRandomIsKept(fkind, gmRemixToggle(variant_random), ((u32)fkind < ARRAY_COUNT(kRemixRoster)) ? kRemixRoster[fkind].variant_type : REMIX_VARIANT_NA) == 0);
 
 	return fkind;
 }

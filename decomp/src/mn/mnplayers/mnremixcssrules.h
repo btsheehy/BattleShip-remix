@@ -9,17 +9,13 @@
  * panels (variant icons, flags and the direction mark).
  */
 
-#define MNREMIX_CSS_BONUS_COUNT 10
+#define MNREMIX_CSS_BONUS_COUNT 11  /* kRemixCssBonusIds length (10 Remix + Dr. Mario) */
 #define MNREMIX_CSS_BONUS_REPEAT_DELAY 30
 #define MNREMIX_CSS_BONUS_REPEAT_STEP 8
 #define MNREMIX_CSS_BONUS_REPEAT_IDLE (-1)
 
-/**
- * Index of a bookend in the portrait numbering of the CSS: BOOKEND_BONUS_PORTRAIT, one past every grid portrait. The Remix asm
- * has 30 grid slots and numbers the bookends 30 and 31; the port adds Rio in an extra row (slot 30), so they are 32 and 33
- * (REMIX_CSS_BOOKEND_BONUS_PORTRAIT / REMIX_CSS_BOOKEND_RANDOM_PORTRAIT in remix_css_data.h).
- */
-#define MNREMIX_CSS_BONUS_BOOKEND_SLOT 32
+/** Index of a bookend in the portrait numbering of the asm (BOOKEND_BONUS_PORTRAIT, one past the 30 grid slots). */
+#define MNREMIX_CSS_BONUS_BOOKEND_SLOT 30
 
 /** Left edge, top edge, width and height in screen units of the bonus bookend (portrait_x_position, draw_portraits_). */
 #define MNREMIX_CSS_BOOKEND_X 24
@@ -126,8 +122,8 @@ extern int mnRemixCssCursorPressesImage(float cursor_x, float cursor_y, float im
  */
 extern int mnRemixCssCpuCostumePanel(int own_panel, const int *is_cpu_panel, const int *is_cursor_over, int panel_count);
 
-/** Index of the Random bookend in the portrait numbering of the CSS (BOOKEND_RANDOM_PORTRAIT, one past the bonus bookend). */
-#define MNREMIX_CSS_RANDOM_BOOKEND_SLOT 33
+/** Index of the Random bookend in the portrait numbering of the asm (BOOKEND_RANDOM_PORTRAIT, one past the bonus bookend). */
+#define MNREMIX_CSS_RANDOM_BOOKEND_SLOT 31
 
 /** Left edge of the Random bookend: right of the grid (START_VISUAL + START_X + PORTRAIT_WIDTH * NUM_COLUMNS), same top and size as the bonus one. */
 #define MNREMIX_CSS_RANDOM_BOOKEND_X 279
@@ -274,6 +270,14 @@ extern int mnRemixCssVariantIsPickable(int variant, int none_id, int boss_id, in
 
 /** TRUE when a D-pad is shown for a hovered fighter: when at least one of its four variants exists. */
 extern int mnRemixCssHasVariants(const int *variant_ids, int none_id);
+
+/**
+ * TRUE when `fkind` has a row in the Remix per-character tables (kRemixRoster, Character.variants.table...): the Remix
+ * ids 0..REMIX_ID_COUNT-1. FALSE for a port fighter past them, Rio (0x61) today, so its readers answer "no variant".
+ *
+ * @param fkind Fighter kind, a Remix id in the tables.
+ */
+extern int mnRemixCssHasRosterEntry(int fkind);
 
 /**
  * TRUE when an L press of a human cursor picks a random fighter for its own panel (CharacterSelect.asm check_variant_input_._vs,

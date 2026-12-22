@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <sys/debug.h>
 extern void port_log(const char *fmt, ...);
+extern void port_log_flush(void);
 #endif
 #ifdef PORT
 extern void portFixupFTAttributes(void *attr);
@@ -1136,6 +1137,7 @@ GObj* ftManagerMakeFighter(FTDesc *desc) // Create fighter
 #ifdef PORT
     port_log("SSB64: ftManagerMakeFighter - before parts setup fkind=%d commonparts=%p setup_parts=%p\n",
         fp->fkind, PORT_RESOLVE(attr->commonparts_container), PORT_RESOLVE(attr->setup_parts));
+    port_log_flush();
 #endif
     lbCommonSetupFighterPartsDObjs
     (

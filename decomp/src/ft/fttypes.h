@@ -1415,6 +1415,10 @@ _Static_assert(offsetof(FTAttributes, unused_0x2CC) == 0x2CC, "unused_0x2CC offs
 _Static_assert(offsetof(FTAttributes, filler_0x30C) == 0x30C, "filler_0x30C offset mismatch");
 #endif
 
+/* Last Remix character id of the Remix roster tables (0x00..0x60). Rio (0x61) is past them: the tables indexed by
+ * fkind (kRemixRoster, the 12CB defeated_array) have no row for him and must not be read with his fkind. */
+#define FT_REMIX_LAST_ROSTER_ID 0x60
+
 // Main fighter struct
 struct FTStruct
 {

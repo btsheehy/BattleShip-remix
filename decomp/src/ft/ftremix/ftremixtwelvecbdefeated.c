@@ -46,13 +46,25 @@ FTMotionDesc* ftRemixTwelveCBDefeatedSwapMotion(const FTStruct *fp, FTMotionDesc
     }
     row_address = ftRemixTwelveCBDefeatedRulesRowAddress(REMIX_SYM_TwelveCharBattle__defeated_array, fp->fkind);
 
-    if ((row_address == 0) ||
-        (ftRemixTwelveCBDefeatedRulesReplacesMotion((gSCManagerSceneData.scene_curr == nSCKindPlayersVS) ? 1 : 0, sFTRemixTwelveCBDefeatedPose[fp->player],
-                                                    remix_ram_image_read_word(row_address)) == 0))
+    /* Rio (0x61) is past the Remix roster tables: no row exists for him, so there is nothing to swap in. */
+    if ((fp->fkind > FT_REMIX_LAST_ROSTER_ID) || (row_address == 0))
+    {
+        return motion_desc;
+    }
+    /* The pose array is indexed by player, which a fighter made without a port (the CSS preview) leaves at -1. */
+    if ((fp->player < 0) || (fp->player >= GMCOMMON_PLAYERS_MAX))
+    {
+        return motion_desc;
+    }
+    if (ftRemixTwelveCBDefeatedRulesReplacesMotion((gSCManagerSceneData.scene_curr == nSCKindPlayersVS) ? 1 : 0, sFTRemixTwelveCBDefeatedPose[fp->player],
+                                                  remix_ram_image_read_word(row_address)) == 0)
     {
         return motion_desc;
     }
     defeated_motion = &sFTRemixTwelveCBDefeatedMotion[fp->player];
+    /* Only [0, row_size) of a row is the row: [0] the animation file, [4] the motion script, [8] the flags, the rest
+     * padding of the array's stride. Reading the padding as the flags gave the motion hidden-joint bits that no row
+     * sets, and the status then read joint arrays past their end. */
     defeated_motion->anim_file_id = remix_ram_image_read_word(row_address);
     defeated_motion->offset = ftRemixTwelveCBDefeatedResolveScript(remix_ram_image_read_word(row_address + FTREMIX_TWELVECB_DEFEATED_ROW_SCRIPT_OFFSET));
     defeated_motion->anim_desc.word = remix_ram_image_read_word(row_address + FTREMIX_TWELVECB_DEFEATED_ROW_FLAGS_OFFSET);

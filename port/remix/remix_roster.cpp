@@ -458,9 +458,9 @@ static bool registerRioFighter()
         return false;
     }
     port_fighter_synth_fill_parent_files(5 /* nFTKindLink */, &spec);
-    spec.file_ids[0] = kRioMainFileId;      /* main: model, attributes, textures */
-    spec.file_ids[3] = kRioMainFileId;      /* model */
-    spec.o_attributes = 0x708;              /* Rio's attributes block (assets/rio/config.yaml) */
+    spec.file_ids[0] = kRioMainFileId;        /* main: FTAttributes (at 0x708) + parts descriptors */
+    spec.file_ids[3] = kRioCharacterFileId;    /* model (file 4): DObjDesc tree + textures (RIO_CHARACTER) */
+    spec.o_attributes = 0x708;              /* Rio's attributes block: last 0x00640064 in main.bin (0x7EC) minus 228 */
     spec.file_main_size = 0;
     spec.file_anim_size = 0;
     spec.mainmotion = nullptr;
@@ -478,6 +478,10 @@ static bool registerRioFighter()
     Rio.descriptor = *parent;
     Rio.descriptor.parent_fkind = 5;
     Rio.descriptor.ft_data = Rio.ft_data.get();
+    /* No action array of his own: his specials are Link's rows on Link's routines, so a
+     * special status must resolve like Link's (ftMainSetStatus reads this table). */
+    Rio.descriptor.special_descs = port_fighter_special_descs(5);
+    Rio.descriptor.special_descs_count = port_fighter_special_descs_count(5);
     Rio.descriptor.scale = 1.33f;
     Rio.descriptor.results_name = "Rio";
     Rio.descriptor.kirby_hat_id = (int)kRioKirbyHatFileId;

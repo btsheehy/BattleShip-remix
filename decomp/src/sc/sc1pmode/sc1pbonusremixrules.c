@@ -25,6 +25,15 @@ int sc1PBonusRemixIsDefaultStage(int stage_id, int default_stage_id)
     return (stage_id == default_stage_id) ? 1 : 0;
 }
 
+int sc1PBonusRemixDefaultStageOfFighter(int table_value, int fkind, int remix_id_count, int is_platforms)
+{
+    if (fkind >= remix_id_count)
+    {
+        return (is_platforms != 0) ? SC1PBONUS_REMIX_ADDED_FIGHTER_BTP_STAGE : SC1PBONUS_REMIX_ADDED_FIGHTER_BTT_STAGE;
+    }
+    return table_value;
+}
+
 int sc1PBonusRemixStageStep(int index, int direction, int count)
 {
     int next = index + direction;

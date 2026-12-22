@@ -34,6 +34,13 @@ enum RemixSoundType {
  * names a fighter. */
 #define REMIX_ID_TO_PORT_FKIND(id) (id)
 
+/* Rows of kRemixRoster and of the Remix per-character tables (the D-pad variant table of
+ * Character.variants.table included): the Remix ids 0x00..0x60. A port fkind past it (Rio,
+ * 0x61) has no Remix table row, so every kRemixRoster[fkind] read must be bounds-checked
+ * against REMIX_ID_COUNT (or ARRAY_COUNT(kRemixRoster)). REMIX_CSS_NUM_CHARACTERS is one
+ * larger because the CSS data arrays also cover Rio. */
+#define REMIX_ID_COUNT 0x61
+
 typedef struct RemixRosterEntry {
     uint8_t remix_id;
     const char *name;

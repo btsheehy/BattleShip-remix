@@ -1538,8 +1538,32 @@ if(EXISTS "${SSB64_BASEROM}")
         DEPENDS TorchExternal PrepareBuildInputs GenerateF3DO2R ${SSB64_BASEROM}
         COMMAND ${CMAKE_COMMAND} -E make_directory ${SSB64_O2R_DIR}
         COMMAND ${TORCH_EXECUTABLE} o2r ${SSB64_BASEROM} -s ${CMAKE_SOURCE_DIR} -d ${SSB64_O2R_DIR}
+        # No "->" in the message: Makefile generators run each COMMAND through the shell
+        # unquoted, and sh reads "-> <path>" as a stdout redirect into that path (it truncated the
+        # extracted archive and failed the build).
+        COMMAND ${CMAKE_COMMAND} -E echo "Extracted ${SSB64_VERSION} assets from ${SSB64_BASEROM} into ${SSB64_O2R}"
         COMMENT "Extracting ${SSB64_VERSION} assets from ${SSB64_BASEROM} -> ${SSB64_O2R}"
     )
+    if(SSB64_VERSION STREQUAL "remix")
+        # Rio's CSS portrait is not in the stock Remix ROM: append it to the portrait sheet
+        # after every extraction (tools/apply_rio_portrait.py, idempotent).
+        add_custom_command(
+            OUTPUT ${SSB64_O2R}
+            APPEND
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/apply_rio_portrait.py ${SSB64_O2R}
+            DEPENDS ${CMAKE_SOURCE_DIR}/tools/apply_rio_portrait.py ${CMAKE_SOURCE_DIR}/assets/rio/portrait_32.png
+            COMMENT "Appending Rio's CSS portrait to the portrait sheet"
+        )
+        # Rio's CSS nameplate is not in the stock Remix ROM either: append it to
+        # MNPlayersCommon after every extraction (tools/apply_rio_nameplate.py, idempotent).
+        add_custom_command(
+            OUTPUT ${SSB64_O2R}
+            APPEND
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/apply_rio_nameplate.py ${SSB64_O2R}
+            DEPENDS ${CMAKE_SOURCE_DIR}/tools/apply_rio_nameplate.py ${CMAKE_SOURCE_DIR}/assets/rio/nameplate_72x16.png
+            COMMENT "Appending Rio's CSS nameplate to MNPlayersCommon"
+        )
+    endif()
     add_custom_target(ExtractAssets DEPENDS ${SSB64_O2R})
     # Baserom present (dev build): make the normal build also stage the
     # o2r next to the binary, so the flow is a true 3 commands —

@@ -8,6 +8,7 @@
 #include "test_check.h"
 
 #include "sc/sc1pmode/sc1pbonusremixrules.h"
+#include "remix/remix_roster_data.h"
 #include "sc/sc1pmode/sc1premixmodename.h"
 #include "sc/sc1pmode/sc1premixscorerules.h"
 
@@ -29,6 +30,19 @@ static void testOwnStageUsesTheStandardRecords(void)
 {
     CHECK_TRUE(sc1PBonusRemixIsDefaultStage(0x53, 0x53));
     CHECK_EQ(0, sc1PBonusRemixIsDefaultStage(0x11, 0x53));
+}
+
+static void testFighterPastTheTableGetsTheAddedFighterStage(void)
+{
+    /* Character.BTT_TABLE / BTP_TABLE / REMIX_BTT_TABLE / REMIX_BTP_TABLE have REMIX_ID_COUNT rows: Rio (0x61) reads 0 past them. */
+    CHECK_EQ(SC1PBONUS_REMIX_ADDED_FIGHTER_BTT_STAGE, sc1PBonusRemixDefaultStageOfFighter(0, 0x61, REMIX_ID_COUNT, 0));
+    CHECK_EQ(SC1PBONUS_REMIX_ADDED_FIGHTER_BTP_STAGE, sc1PBonusRemixDefaultStageOfFighter(0, 0x61, REMIX_ID_COUNT, 1));
+    CHECK_EQ(82, SC1PBONUS_REMIX_ADDED_FIGHTER_BTT_STAGE);
+    CHECK_EQ(102, SC1PBONUS_REMIX_ADDED_FIGHTER_BTP_STAGE);
+    /* A fighter with a row keeps its table value, zero or not. */
+    CHECK_EQ(0x52, sc1PBonusRemixDefaultStageOfFighter(0x52, 0x60, REMIX_ID_COUNT, 0));
+    CHECK_EQ(0x66, sc1PBonusRemixDefaultStageOfFighter(0x66, 0x60, REMIX_ID_COUNT, 1));
+    CHECK_EQ(0, sc1PBonusRemixDefaultStageOfFighter(0, 0x0C, REMIX_ID_COUNT, 0));
 }
 
 static void testStageArrowsWrapOverTheTable(void)
@@ -117,6 +131,7 @@ void remixTest1PBonusRemixRules(void)
     printf("1p bonus remix rules\n");
     RUN_TEST(testStageIndexIsTheTablePositionOrMinusOne);
     RUN_TEST(testOwnStageUsesTheStandardRecords);
+    RUN_TEST(testFighterPastTheTableGetsTheAddedFighterStage);
     RUN_TEST(testStageArrowsWrapOverTheTable);
     RUN_TEST(testFailedRunKeepsTheHighestCount);
     RUN_TEST(testUnfinishedRecordComparesAgainstTheUnsetTime);

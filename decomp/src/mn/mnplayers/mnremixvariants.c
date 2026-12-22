@@ -109,12 +109,17 @@ s32 mnRemixRandomIntSafe(s32 range)
     return syUtilsRandIntRange(range);
 }
 
-/** Variant of `fkind` in D-pad slot `slot` (1 up, 2 down, 3 left, 4 right), or `fkind` when it has none. */
+/**
+ * Variant of `fkind` in D-pad slot `slot` (1 up, 2 down, 3 left, 4 right), or `fkind` when it has none.
+ *
+ * Character.variants.table has one row per Remix id (REMIX_ID_COUNT, 0x00..0x60), so a fkind past it has no variants:
+ * without this check the read of Rio's row (0x61) went past the table into the zeros after it and answered Mario.
+ */
 s32 mnRemixVariantLookup(s32 fkind, s32 slot)
 {
     u8 variant;
 
-    if ((slot < 1) || (slot > MNREMIX_VARIANT_SLOTS) || (fkind < 0))
+    if ((slot < 1) || (slot > MNREMIX_VARIANT_SLOTS) || (mnRemixCssHasRosterEntry(fkind) == 0))
     {
         return fkind;
     }

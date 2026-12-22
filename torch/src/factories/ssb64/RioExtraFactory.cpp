@@ -25,10 +25,23 @@ std::optional<std::shared_ptr<IParsedData>> RioExtraFactory::parse(std::vector<u
     }
     std::vector<uint8_t> blob((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
 
-    spdlog::info("[SSB64:RIOEXTRA] file_id {} <- {} ({} bytes)", fileId, source, blob.size());
+    /* Relocation metadata of the entry, as the ROM table would carry it: the intern/extern chain
+     * starts are word offsets into the blob (0xFFFF = no chain) and extern_file_ids lists, in
+     * chain order, the file id each extern chain entry points into. */
+    const auto relocIntern = GetSafeNode<uint16_t>(data, "intern", 0xFFFF);
+    const auto relocExtern = GetSafeNode<uint16_t>(data, "extern", 0xFFFF);
+    std::vector<uint16_t> externFileIds;
 
-    // No relocation metadata: Rio's files are self-contained (no extern chain).
-    return std::make_shared<RelocData>(fileId, 0xFFFF, 0xFFFF, std::vector<uint16_t>{}, std::move(blob));
+    if (data["extern_file_ids"]) {
+        for (const auto& id : data["extern_file_ids"]) {
+            externFileIds.push_back(id.as<uint16_t>());
+        }
+    }
+
+    spdlog::info("[SSB64:RIOEXTRA] file_id {} <- {} ({} bytes, intern 0x{:04X}, extern 0x{:04X}, {} extern ids)",
+                 fileId, source, blob.size(), relocIntern, relocExtern, externFileIds.size());
+
+    return std::make_shared<RelocData>(fileId, relocIntern, relocExtern, std::move(externFileIds), std::move(blob));
 }
 
 }

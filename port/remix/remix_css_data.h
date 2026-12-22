@@ -16,27 +16,16 @@
 #define REMIX_CSS_NUM_SLIDE_PORTRAITS 12
 #define REMIX_CSS_NUM_ROWS 3
 #define REMIX_CSS_NUM_COLUMNS 10
-/* 30 Remix slots + Rio, appended by hand: Rio has no entry in the public Remix asm. */
-#define REMIX_CSS_NUM_SLOTS 31
-#define REMIX_CSS_NUM_BONUS_CHARS 10
+#define REMIX_CSS_NUM_SLOTS 30  /* the 3x10 grid of the Remix asm; Rio takes slot 2 (Dr. Mario's cell) */
+#define REMIX_CSS_NUM_BONUS_CHARS 11  /* 10 Remix bonus chars + Dr. Mario (moved from the grid) */
 #define REMIX_CSS_START_X 29
 #define REMIX_CSS_START_Y 34
 #define REMIX_CSS_START_VISUAL 10
 #define REMIX_CSS_PORTRAIT_WIDTH 24
 #define REMIX_CSS_PORTRAIT_HEIGHT 24
 #define REMIX_CSS_BOOKEND_WIDTH 15
-/*
- * Rio has no cell in the Remix grid: her portrait is the one entry of an extra row under it, in the first grid column
- * (x 39), at y 104..128. A 4th grid row is not an option: row 4 starts at y 116 and the player panels start at y 126, 10
- * units later, and the token of a cell needs the whole 24x24 cell to be hit. The row is a port-only addition; the three rows
- * of the Remix asm are unchanged, so the N64 path keeps drawing slots 0..29.
- */
-#define REMIX_CSS_NUM_GRID_SLOTS (REMIX_CSS_NUM_ROWS * REMIX_CSS_NUM_COLUMNS)
-#define REMIX_CSS_EXTRA_ROW_X (REMIX_CSS_START_VISUAL + REMIX_CSS_START_X)
-#define REMIX_CSS_EXTRA_ROW_Y 104
-/* Portrait numbering of the two bookends, past every grid portrait: the extra row takes 30 and 31, so they move to 32 and 33. */
-#define REMIX_CSS_BOOKEND_BONUS_PORTRAIT (REMIX_CSS_NUM_SLOTS + 1)
-#define REMIX_CSS_BOOKEND_RANDOM_PORTRAIT (REMIX_CSS_NUM_SLOTS + 2)
+#define REMIX_CSS_BOOKEND_BONUS_PORTRAIT 30
+#define REMIX_CSS_BOOKEND_RANDOM_PORTRAIT 31
 #define REMIX_CSS_PORTRAIT_SCALE 0.8125f
 #define REMIX_CSS_PORTRAITS_FILE_ID 0xA05
 #define REMIX_CSS_IMAGES_FILE_ID 0xA06
@@ -45,7 +34,7 @@
 
 static const uint8_t kRemixCssSlotIds[REMIX_CSS_NUM_SLOTS] = {
     0x3F,  /* slot 1 MARINA */
-    0x20,  /* slot 2 DRM */
+    0x61,  /* slot 2 RIO (replaces DRM, id past the Remix roster; DRM moved to the bonus bookend) */
     0x4,  /* slot 3 LUIGI */
     0x0,  /* slot 4 MARIO */
     0x2,  /* slot 5 DONKEY */
@@ -74,7 +63,6 @@ static const uint8_t kRemixCssSlotIds[REMIX_CSS_NUM_SLOTS] = {
     0x39,  /* slot 28 MTWO */
     0x3A,  /* slot 29 MARTH */
     0x44,  /* slot 30 BANJO */
-    0x61,  /* slot 31 RIO (id past the Remix roster) */
 };
 static const uint8_t kRemixCssBonusIds[REMIX_CSS_NUM_BONUS_CHARS] = {
     0x22,  /* bonus 1 DSAMUS */
@@ -87,6 +75,7 @@ static const uint8_t kRemixCssBonusIds[REMIX_CSS_NUM_BONUS_CHARS] = {
     0x47,  /* bonus 8 DRAGONKING */
     0x46,  /* bonus 9 EBI */
     0x36,  /* bonus 10 PIANO */
+    0x20,  /* bonus 11 DRM (moved from slot 2 to make room for Rio) */
 };
 static const float kRemixCssPortraitX[REMIX_CSS_NUM_SLIDE_PORTRAITS] = {
     39.0f,  /* column 1 */
@@ -215,8 +204,8 @@ static const uint32_t kRemixCssPortraitOffset[REMIX_CSS_NUM_CHARACTERS] = {
     0x26B78,  /* 0x5E NBANJO */
     0x2BF20,  /* 0x5F NPEACH */
     0x2AE68,  /* 0x60 NCRASH */
-    /* Rio appended to the portrait sheet by tools/ (see docs_src/RIO_PORTRAIT.md): 24x24
-     * portrait at the end of reloc_misc/file_2565, flash image 0x860 later. */
+    /* Rio appended to the portrait sheet by tools/apply_rio_portrait.py (see docs_src/RIO_PORTRAIT.md):
+     * 24x24 portrait at the end of reloc_misc/file_2565, flash image 0x860 later. */
     0x30AA8,  /* 0x61 RIO */
 };
 static const uint32_t kRemixCssNameOffset[REMIX_CSS_NUM_CHARACTERS] = {
@@ -317,6 +306,9 @@ static const uint32_t kRemixCssNameOffset[REMIX_CSS_NUM_CHARACTERS] = {
     0x248D0,  /* 0x5E NBANJO */
     0x27618,  /* 0x5F NPEACH */
     0x256A0,  /* 0x60 NCRASH */
+    /* Rio's 72x16 IA8 nameplate, appended to reloc_menus/MNPlayersCommon by
+     * tools/apply_rio_nameplate.py (see docs_src/RIO_NAMEPLATE.md). */
+    0x28030,  /* 0x61 RIO */
 };
 static const uint32_t kRemixCssLogoOffset[REMIX_CSS_NUM_CHARACTERS] = {
     0x618,  /* 0x00 MARIO */
@@ -416,6 +408,9 @@ static const uint32_t kRemixCssLogoOffset[REMIX_CSS_NUM_CHARACTERS] = {
     0x45D8,  /* 0x5E NBANJO */
     0x45D8,  /* 0x5F NPEACH */
     0x45D8,  /* 0x60 NCRASH */
+    /* Rio has no series logo of his own: +EXTRA renders none for him, so the card keeps
+     * the generic Smash emblem that most Remix fighters use. */
+    0x45D8,  /* 0x61 RIO (generic Smash emblem) */
 };
 static const uint16_t kRemixCssAnnounceFgm[REMIX_CSS_NUM_CHARACTERS] = {
     0x1F3,  /* 0x00 MARIO */
@@ -515,6 +510,7 @@ static const uint16_t kRemixCssAnnounceFgm[REMIX_CSS_NUM_CHARACTERS] = {
     0x306,  /* 0x5E NBANJO */
     0x306,  /* 0x5F NPEACH */
     0x306,  /* 0x60 NCRASH */
+    0x2BA,  /* 0x61 RIO (announcer "Rio", the FGM Rio's own config assigns) */
 };
 static const float kRemixCssCircleSize[REMIX_CSS_NUM_CHARACTERS] = {
     1.5f,  /* 0x00 MARIO */
@@ -614,6 +610,7 @@ static const float kRemixCssCircleSize[REMIX_CSS_NUM_CHARACTERS] = {
     1.5f,  /* 0x5E NBANJO */
     1.5f,  /* 0x5F NPEACH */
     1.5f,  /* 0x60 NCRASH */
+    1.5f,  /* 0x61 RIO (Link clone build, same as LINK) */
 };
 static const uint32_t kRemixCssSelectionAction[REMIX_CSS_NUM_CHARACTERS] = {
     0x10003,  /* 0x00 MARIO */
@@ -713,6 +710,7 @@ static const uint32_t kRemixCssSelectionAction[REMIX_CSS_NUM_CHARACTERS] = {
     0x10001,  /* 0x5E NBANJO */
     0x10004,  /* 0x5F NPEACH */
     0x10004,  /* 0x60 NCRASH */
+    0x10001,  /* 0x61 RIO (Link clone, same demo status as LINK) */
 };
 static const uint8_t kRemixCssPortraitId[REMIX_CSS_NUM_CHARACTERS] = {
     0x3,  /* 0x00 MARIO */
@@ -812,6 +810,7 @@ static const uint8_t kRemixCssPortraitId[REMIX_CSS_NUM_CHARACTERS] = {
     0x1D,  /* 0x5E NBANJO */
     0x17,  /* 0x5F NPEACH */
     0x15,  /* 0x60 NCRASH */
+    0x3,  /* 0x61 RIO (portrait id is unused by the port; kept in range) */
 };
 
 #endif /* REMIX_CSS_DATA_H */

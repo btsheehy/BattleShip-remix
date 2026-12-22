@@ -29,7 +29,7 @@
  */
 static bool scRemixVsDemoIsEligibleFighter(s32 fkind, s32 excluded_a, s32 excluded_b)
 {
-    if ((fkind == excluded_a) || (fkind == excluded_b))
+    if ((fkind == excluded_a) || (fkind == excluded_b) || ((u32)fkind >= ARRAY_COUNT(kRemixRoster)))
     {
         return false;
     }

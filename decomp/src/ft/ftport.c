@@ -398,17 +398,29 @@ static void ftPortSetSynthFields(PortSynthFtOwned *owned, const PortSynthFtSpec 
     data->p_file_special3 = &owned->file_slots[7];
     data->p_file_special4 = &owned->file_slots[8];
     data->p_particle = &owned->particle_slot;
-    data->submotion_array_count = &owned->submotion_count_slot;
 
-    data->mainmotion = (FTMotionDescArray *)owned->mainmotion;
-    data->submotion = (FTMotionDescArray *)owned->submotion;
-    data->mainmotion_array_count = (s32)spec->mainmotion_count;
-    owned->submotion_count_slot = (s32)spec->submotion_count;
+    /* A spec with no motion rows of its own keeps the parent's arrays, counts and count
+     * pointer copied by `owned->data = *parent`: its statuses run the parent's action
+     * rows, which index the parent's mainmotion and submotion arrays by motion id.
+     * Giving it an empty owned array instead made every motion id from 1 up read past
+     * the array (heap garbage for the CSS demo status 0x10003) and made the figatree
+     * heap size 0 (docs/bugs/remix_rio_css_hover_crash_2026-12-22.md). */
+    if (spec->mainmotion_count != 0)
+    {
+        data->mainmotion = (FTMotionDescArray *)owned->mainmotion;
+        data->mainmotion_array_count = (s32)spec->mainmotion_count;
+    }
+    if (spec->submotion_count != 0)
+    {
+        data->submotion = (FTMotionDescArray *)owned->submotion;
+        data->submotion_array_count = &owned->submotion_count_slot;
+        owned->submotion_count_slot = (s32)spec->submotion_count;
+    }
 }
 
 /* Fills the parts of a synth spec that come from the parent's FTData (the file ids a
- * clone keeps: shield pose and the four special files). C++ callers cannot read
- * FTData, so they ask for it here. */
+ * clone keeps: mainmotion, shield pose and the four special files). C++ callers cannot
+ * read FTData, so they ask for it here. */
 void port_fighter_synth_fill_parent_files(int parent_fkind, PortSynthFtSpec *spec)
 {
     const FTData *parent = port_fighter_data(parent_fkind);
@@ -417,6 +429,7 @@ void port_fighter_synth_fill_parent_files(int parent_fkind, PortSynthFtSpec *spe
     {
         return;
     }
+    spec->file_ids[1] = parent->file_mainmotion_id;
     spec->file_ids[4] = parent->file_shieldpose_id;
     spec->file_ids[5] = parent->file_special1_id;
     spec->file_ids[6] = parent->file_special2_id;
@@ -438,6 +451,7 @@ struct FTData *port_fighter_synth_ft_create(int parent_fkind, const PortSynthFtS
     {
         return NULL;
     }
+    bzero(owned, sizeof(*owned));
     owned->data = *parent;
     owned->mainmotion = ftPortCopyMotionArray(spec->mainmotion, spec->mainmotion_count, parent);
     owned->submotion = ftPortCopyMotionArray(spec->submotion, spec->submotion_count, NULL);
