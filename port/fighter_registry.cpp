@@ -78,6 +78,13 @@ PortFighterFamily port_fighter_family(int fkind)
     return PORT_FIGHTER_FAMILY_NONE;
 }
 
+int port_fighter_has_low_detail_model(int fkind)
+{
+    if (fkind < PORT_VANILLA_FKIND_COUNT_MIRROR) return 1;
+    if (const auto *r = get(fkind)) return (r->no_low_detail_model == 0) ? 1 : 0;
+    return 1;
+}
+
 struct FTData *port_fighter_data(int fkind)
 {
     if (const auto *r = get(fkind)) return r->ft_data;

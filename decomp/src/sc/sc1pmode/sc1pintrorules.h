@@ -80,6 +80,30 @@ extern int sc1PIntroRulesNameWidthApplies(int stage);
  */
 extern int sc1PIntroRulesTinyTeamCostume(int member_index, int fkind);
 
+/**
+ * Fighter kind whose 1P title card row (name texture, name delay, announcer call, VS preview camera) a fighter uses. The Remix
+ * per-fighter tables (SinglePlayer.asm name_texture_table and name_delay_table, CharacterSelect.asm fgm_table, Character.asm
+ * singleplayer_vs_preview.table) have a row per Remix id 0x00..0x60 only; a fighter past them (Rio, 0x61) takes its parent's row,
+ * the fighter its data and move set are cloned from. Never index those tables with a kind outside the rows.
+ *
+ * @param fkind Fighter kind of the card.
+ * @param parent_fkind Parent fighter kind of fkind (port_fighter_parent_fkind), fkind itself when it has no parent.
+ * @param remix_id_count Number of rows of the Remix tables (REMIX_ID_COUNT).
+ * @return fkind when it has a row, otherwise parent_fkind.
+ */
+extern int sc1PIntroRulesTableFkind(int fkind, int parent_fkind, int remix_id_count);
+
+/**
+ * Index of a fighter in a table of appended extras (kRemixIntroNameOffset in remix_css_data.h), or -1 when it has no
+ * entry there and reads the Remix per-fighter tables instead.
+ *
+ * @param fkind Fighter kind of the card.
+ * @param first_kind Fighter kind of the table's first entry (REMIX_INTRO_NAME_OFFSET_FIRST).
+ * @param count Number of entries of the table.
+ * @return Index into the table, or -1.
+ */
+extern int sc1PIntroRulesExtraNameIndex(int fkind, int first_kind, int count);
+
 #endif
 
 #endif

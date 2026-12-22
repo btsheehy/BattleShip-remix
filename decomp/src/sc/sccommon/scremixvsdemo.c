@@ -2,11 +2,15 @@
 
 #include <sc/sccommon/scremixvsdemo.h>
 #include <sc/sccommon/scremixvsdemorules.h>
+#include <sc/sc1pmode/sc1pintrorules.h>
 #include <sc/sctypes.h>
 #include <sc/scmanager.h>
 #include <sys/utils.h>
 #include "remix/remix_ram_image.h"
 #include "remix/remix_roster_data.h"
+
+/* fighter_registry.h is a C++ header of the port (port/fighter_registry.h), so its C accessor is declared here. */
+extern int port_fighter_parent_fkind(int fkind);
 #include "remix/remix_symbols.h"
 
 #define SC_REMIX_VS_DEMO_NO_FKIND -1
@@ -29,7 +33,7 @@
  */
 static bool scRemixVsDemoIsEligibleFighter(s32 fkind, s32 excluded_a, s32 excluded_b)
 {
-    if ((fkind == excluded_a) || (fkind == excluded_b))
+    if ((fkind == excluded_a) || (fkind == excluded_b) || ((u32)fkind >= ARRAY_COUNT(kRemixRoster)))
     {
         return false;
     }
@@ -141,10 +145,8 @@ s32 scRemixVsDemoGetNameTextureOffset(s32 fkind)
 {
     uint32_t texture_offset;
 
-    if ((fkind < 0) || (fkind >= ARRAY_COUNT(kRemixRoster)))
-    {
-        return SC_REMIX_VS_DEMO_NO_FKIND;
-    }
+    /* The name table has a row per Remix id only: a fighter past it (Rio, 0x61) reads its parent's row (Link). */
+    fkind = sc1PIntroRulesTableFkind(fkind, port_fighter_parent_fkind(fkind), (s32)ARRAY_COUNT(kRemixRoster));
     if (remix_ram_image_resolve(REMIX_SYM_SinglePlayer__name_texture_table) == NULL)
     {
         return SC_REMIX_VS_DEMO_NO_FKIND;

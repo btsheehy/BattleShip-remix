@@ -213,6 +213,14 @@ typedef struct FighterDescriptor {
     unsigned int                 results_emblem_dobjdesc; /* SR series_logo offset */
     unsigned int                 results_emblem_mobjsub;  /* SR series_logo_zoom offset */
     unsigned int                 results_emblem_matanim;  /* SR series_logo_color offset */
+
+    /* 1 when the fighter's model was authored with a single detail level, so it
+     * has no low-detail art of its own. Its main file can still carry the
+     * low-detail part tree of the fighter it was cloned from (Rio, a Link clone,
+     * shipped Link's low-poly head), so the game keeps it on the high-detail
+     * model even when three or more fighters ask for low detail. 0 = both
+     * details are authored (every vanilla and Remix fighter). */
+    int                          no_low_detail_model;
 } FighterDescriptor;
 
 /* Register or replace a fighter's row. Resizes if fkind exceeds current
@@ -240,6 +248,10 @@ typedef enum PortFighterFamily {
     PORT_FIGHTER_FAMILY_LINK,
 } PortFighterFamily;
 PortFighterFamily           port_fighter_family(int fkind);
+
+/* TRUE when the fighter's model has no low-detail art of its own (see
+ * FighterDescriptor.no_low_detail_model). Unregistered fkinds return FALSE. */
+int                         port_fighter_has_low_detail_model(int fkind);
 
 struct FTData              *port_fighter_data(int fkind);
 struct FTStatusDesc        *port_fighter_special_descs(int fkind);

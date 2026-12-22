@@ -275,6 +275,35 @@ extern "C" void port_taskman_evict_arena_caches(const void *base, size_t size)
 	}
 }
 
+/* Rio's files are reloc table entries appended past the stock Remix table, at 5455..5457, while the
+ * commands of assets/rio/main.bin and character.bin name the +EXTRA file ids (0x1AEB RIO_KIRBY_HAT,
+ * 0x1AED RIO_CHARACTER). Those ids are not the port's entries for those files, so an extern
+ * dependency id is remapped here to the appended entry; without it the bridge rejects the id and
+ * the fighter's parts have no data. Must stay in step with yamls/remix/reloc_misc.yml and
+ * port/remix/remix_roster.cpp (kRio*FileId). */
+struct PortRelocFileIdRemap
+{
+	u32 from;
+	u32 to;
+};
+
+static const PortRelocFileIdRemap sPortRelocFileIdRemaps[] = {
+	{ 6891, 5455 },  /* 0x1AEB RIO_KIRBY_HAT */
+	{ 6893, 5457 },  /* 0x1AED RIO_CHARACTER */
+};
+
+static u32 portRelocRemapFileId(u32 file_id)
+{
+	for (const auto& remap : sPortRelocFileIdRemaps)
+	{
+		if (file_id == remap.from)
+		{
+			return remap.to;
+		}
+	}
+	return file_id;
+}
+
 static std::vector<bool> sRelocMarkedFigatreeFiles;
 
 extern "C" void portRelocMarkFighterFigatreeFile(unsigned int file_id)
@@ -865,7 +894,7 @@ extern "C" void portRelocLoadFileFromBytes(
 			break;
 		}
 
-		u16 dep_file_id = extern_file_ids[extern_idx];
+		u16 dep_file_id = portRelocRemapFileId(extern_file_ids[extern_idx]);
 		void *vaddr_extern;
 
 		// Check if dependency is already loaded
@@ -1226,7 +1255,9 @@ size_t lbRelocGetExternBytesNum(u32 file_id)
 
 	for (u16 dep_id : info.extern_ids)
 	{
-		bytes_read += lbRelocGetExternBytesNum(dep_id);
+		/* Same remap as the real load above: Rio's file ids 6891/6893 are not
+		 * entries of the port's reloc table (the appended Rio entries 5455/5457 are). */
+		bytes_read += lbRelocGetExternBytesNum(portRelocRemapFileId(dep_id));
 	}
 
 	return bytes_read;

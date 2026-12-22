@@ -51,10 +51,11 @@ static void testBonusBookendEdges(void)
 
 static void testBonusStepWrapsAtBothEnds(void)
 {
+    /* MNREMIX_CSS_BONUS_COUNT is 11: 10 Remix bonus fighters + Dr. Mario moved from the grid. */
     CHECK_EQ(1, mnRemixCssBonusStep(0, 1));
-    CHECK_EQ(9, mnRemixCssBonusStep(0, -1));
-    CHECK_EQ(0, mnRemixCssBonusStep(9, 1));
-    CHECK_EQ(8, mnRemixCssBonusStep(9, -1));
+    CHECK_EQ(10, mnRemixCssBonusStep(0, -1));
+    CHECK_EQ(0, mnRemixCssBonusStep(10, 1));
+    CHECK_EQ(9, mnRemixCssBonusStep(10, -1));
     CHECK_EQ(5, mnRemixCssBonusStep(5, 0));
 }
 
@@ -102,9 +103,9 @@ static void testBonusRepeatReleaseRearmsTheNextPress(void)
 static void testRandomPoolGrowsWithTheBonusFightersWhenTheToggleIsNotDefault(void)
 {
     CHECK_EQ(SLOT_COUNT, mnRemixCssRandomPoolSize(0, SLOT_COUNT));
-    CHECK_EQ(SLOT_COUNT + 10, mnRemixCssRandomPoolSize(1, SLOT_COUNT));
-    CHECK_EQ(SLOT_COUNT + 10, mnRemixCssRandomPoolSize(2, SLOT_COUNT));
-    CHECK_EQ(SLOT_COUNT + 10, mnRemixCssRandomPoolSize(3, SLOT_COUNT));
+    CHECK_EQ(SLOT_COUNT + MNREMIX_CSS_BONUS_COUNT, mnRemixCssRandomPoolSize(1, SLOT_COUNT));
+    CHECK_EQ(SLOT_COUNT + MNREMIX_CSS_BONUS_COUNT, mnRemixCssRandomPoolSize(2, SLOT_COUNT));
+    CHECK_EQ(SLOT_COUNT + MNREMIX_CSS_BONUS_COUNT, mnRemixCssRandomPoolSize(3, SLOT_COUNT));
 }
 
 static void testRandomPoolBonusEntriesStartPastTheGrid(void)
@@ -274,6 +275,17 @@ static void testLRandomWithATokenInHandNeedsTheOwnTokenOverNoFighter(void)
     CHECK_EQ(0, mnRemixCssLRandomRolls(1, 2, 1));
 }
 
+static void testRosterEntryStopsAtTheRemixTableRows(void)
+{
+    /* The Remix per-character tables (kRemixRoster, Character.variants.table) have REMIX_ID_COUNT rows: 0x00..0x60. */
+    CHECK_EQ(1, mnRemixCssHasRosterEntry(0));
+    CHECK_EQ(1, mnRemixCssHasRosterEntry(REMIX_ID_MARIO));
+    CHECK_EQ(1, mnRemixCssHasRosterEntry(0x60));
+    CHECK_EQ(0, mnRemixCssHasRosterEntry(0x61)); /* Rio, a port fighter past the tables */
+    CHECK_EQ(0, mnRemixCssHasRosterEntry(0x62));
+    CHECK_EQ(0, mnRemixCssHasRosterEntry(-1));
+}
+
 void remixTestCssRules(void)
 {
     RUN_TEST(testCostumeButtonsAlwaysWorkWithoutTeams);
@@ -301,4 +313,5 @@ void remixTestCssRules(void)
     RUN_TEST(testHasVariantsNeedsOnlyOneVariant);
     RUN_TEST(testLRandomRollsAgainWithNoTokenInHand);
     RUN_TEST(testLRandomWithATokenInHandNeedsTheOwnTokenOverNoFighter);
+    RUN_TEST(testRosterEntryStopsAtTheRemixTableRows);
 }

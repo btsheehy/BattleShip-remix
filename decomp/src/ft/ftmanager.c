@@ -8,6 +8,7 @@
 #include "ft/ftremix/ftremixhooks.h"
 #include "ft/ftremix/ftremixinitialarmor.h"
 #include "ft/ftremix/ftremixkirbyhooks.h"
+#include "ft/ftremix/ftremixdetailrules.h"
 #include "ft/ftremix/ftremixpartimage.h"
 #include "ft/ftremix/bowser/ftremixbowserhooks.h"
 #include "ft/ftremix/sonic/ftremixsonicclassic.h"
@@ -17,6 +18,7 @@
 #include <stdlib.h>
 #include <sys/debug.h>
 extern void port_log(const char *fmt, ...);
+extern void port_log_flush(void);
 #endif
 #ifdef PORT
 extern void portFixupFTAttributes(void *attr);
@@ -1061,6 +1063,13 @@ GObj* ftManagerMakeFighter(FTDesc *desc) // Create fighter
     }
 #ifdef REGION_REMIX
     fp->detail_curr = fp->detail_base = ftRemixModelDisplayDetail(desc->detail, fp->player);
+#ifdef PORT
+    /* A fighter with no low-detail art of its own (Rio, docs/bugs/remix_rio_low_detail_head_2026-12-24.md) stays on the
+     * high-detail model: the scene asks for low detail at 3+ fighters and its main file may still hold the low-detail
+     * part tree of the fighter it was cloned from. ftParamSetModelPartDetailAll runs the same rule on every switch. */
+    fp->detail_curr = fp->detail_base = ftRemixDetailRulesPick(fp->detail_base, port_fighter_has_low_detail_model(fp->fkind), nFTPartsDetailHigh, nFTPartsDetailLow);
+    port_log("SSB64: detail fkind=%d requested=%d used=%d\n", (int)fp->fkind, (int)desc->detail, (int)fp->detail_base);
+#endif
 #else
     fp->detail_curr = fp->detail_base = desc->detail;
 #endif
@@ -1136,6 +1145,7 @@ GObj* ftManagerMakeFighter(FTDesc *desc) // Create fighter
 #ifdef PORT
     port_log("SSB64: ftManagerMakeFighter - before parts setup fkind=%d commonparts=%p setup_parts=%p\n",
         fp->fkind, PORT_RESOLVE(attr->commonparts_container), PORT_RESOLVE(attr->setup_parts));
+    port_log_flush();
 #endif
     lbCommonSetupFighterPartsDObjs
     (

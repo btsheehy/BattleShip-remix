@@ -14,6 +14,7 @@
 #include <sys/objanim.h>
 #include <sys/audio.h>
 #ifdef REGION_REMIX
+#include "ft/ftremix/ftremixdetailrules.h"
 #include "ft/ftremix/ftremixhooks.h"
 #include "ft/ftremix/ftremixbury.h"
 #include "ft/ftremix/ftremixparamhooks.h"
@@ -1162,6 +1163,12 @@ void ftParamSetModelPartDetailAll(GObj *fighter_gobj, u8 detail)
 
 #ifdef REGION_REMIX
     detail = ftRemixModelDisplayDetail(detail, fp->player);
+#ifdef PORT
+    /* Same rule as ftManagerMakeFighter: a fighter with no low-detail art stays on the high-detail model
+     * (docs/bugs/remix_rio_low_detail_head_2026-12-24.md). ftMainSetStatus calls this with detail_base on every status
+     * change that resets the detail, so Rio keeps his high-detail head for the whole match. */
+    detail = ftRemixDetailRulesPick(detail, port_fighter_has_low_detail_model(fp->fkind), nFTPartsDetailHigh, nFTPartsDetailLow);
+#endif
 #endif
 
     if (detail != fp->detail_curr)

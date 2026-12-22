@@ -81,6 +81,19 @@ static sb32 mnRemixCssIsFighterKind(s32 fkind)
 }
 
 /**
+ * Variant type of `fkind` from kRemixRoster, REMIX_VARIANT_NA when it has no row there: the roster and the Remix
+ * per-character tables stop at REMIX_ID_COUNT (0x60), and Rio (0x61) is a port fighter past them.
+ */
+static enum RemixVariantType mnRemixCssRosterVariantType(s32 fkind)
+{
+    if ((fkind < 0) || (fkind >= ARRAY_COUNT(kRemixRoster)))
+    {
+        return REMIX_VARIANT_NA;
+    }
+    return kRemixRoster[fkind].variant_type;
+}
+
+/**
  * The fighter whose D-pad variants a hovered fighter belongs to (Character.variant_original.table): a fighter of the grid is
  * its own original, a variant maps to the grid fighter it varies, and any other fighter (the bonus ones) to itself.
  */
@@ -223,7 +236,7 @@ static void mnRemixCssMakeVariantIcons(s32 panel, s32 original, void *css_images
         {
             continue;
         }
-        icon = mnRemixCssVariantIconKind(kRemixRoster[variant].variant_type, variant);
+        icon = mnRemixCssVariantIconKind(mnRemixCssRosterVariantType(variant), variant);
         mnRemixCssDpadIconOffset(direction, &offset_x, &offset_y);
         mnRemixCssAddSprite(gobj, mnRemixCssGetIconSprite(css_images_file, icon), mnRemixCssIndicatorPanelX(panel) + offset_x,
                             MNREMIX_CSS_DPAD_Y + offset_y, mnRemixCssVariantIconScale(icon));
@@ -233,7 +246,7 @@ static void mnRemixCssMakeVariantIcons(s32 panel, s32 original, void *css_images
 /** The J or E flag of a selected regional fighter, drawn under the D-pad spot (update_variant_indicators_ _draw_flag). */
 static void mnRemixCssMakeFlag(s32 panel, s32 fkind, void *css_images_file)
 {
-    MNRemixCssVariantIcon flag = mnRemixCssVariantIconKind(kRemixRoster[fkind].variant_type, fkind);
+    MNRemixCssVariantIcon flag = mnRemixCssVariantIconKind(mnRemixCssRosterVariantType(fkind), fkind);
 
     gcRemoveSObjAll(sMNRemixCssFlagGObjs[panel]);
     mnRemixCssAddSprite(sMNRemixCssFlagGObjs[panel], mnRemixCssGetIconSprite(css_images_file, flag),
@@ -242,7 +255,7 @@ static void mnRemixCssMakeFlag(s32 panel, s32 fkind, void *css_images_file)
 
 static sb32 mnRemixCssIsRegionalFlag(s32 fkind)
 {
-    MNRemixCssVariantIcon flag = mnRemixCssVariantIconKind(kRemixRoster[fkind].variant_type, fkind);
+    MNRemixCssVariantIcon flag = mnRemixCssVariantIconKind(mnRemixCssRosterVariantType(fkind), fkind);
 
     return ((flag == MNREMIX_CSS_ICON_FLAG_J) || (flag == MNREMIX_CSS_ICON_FLAG_E)) ? TRUE : FALSE;
 }

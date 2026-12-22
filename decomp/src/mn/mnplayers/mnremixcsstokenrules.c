@@ -9,10 +9,6 @@
 #define MNREMIX_CSS_TOKEN_START_X 29
 #define MNREMIX_CSS_TOKEN_START_Y 34
 #define MNREMIX_CSS_TOKEN_CELL_SIZE 24
-/* Rio's extra row: the first slot past the 3x10 grid sits at x 39, y 104 (REMIX_CSS_EXTRA_ROW_X/Y). */
-#define MNREMIX_CSS_TOKEN_EXTRA_ROW_SLOT 30
-#define MNREMIX_CSS_TOKEN_EXTRA_ROW_X 39
-#define MNREMIX_CSS_TOKEN_EXTRA_ROW_Y 104
 #define MNREMIX_CSS_TOKEN_REST_OFFSET_X 12
 #define MNREMIX_CSS_TOKEN_REST_OFFSET_Y 14
 #define MNREMIX_CSS_TOKEN_EDGE_OFFSET 12
@@ -49,12 +45,6 @@ void mnRemixCssTokenRestPosition(int slot, float *pos_x, float *pos_y)
         *pos_y = MNREMIX_CSS_TOKEN_BOOKEND_Y;
         return;
     }
-    if (slot == MNREMIX_CSS_TOKEN_EXTRA_ROW_SLOT)
-    {
-        *pos_x = (float)(MNREMIX_CSS_TOKEN_EXTRA_ROW_X + MNREMIX_CSS_TOKEN_REST_OFFSET_X);
-        *pos_y = (float)(MNREMIX_CSS_TOKEN_EXTRA_ROW_Y + MNREMIX_CSS_TOKEN_REST_OFFSET_Y);
-        return;
-    }
     *pos_x = (float)(MNREMIX_CSS_TOKEN_START_X + MNREMIX_CSS_TOKEN_REST_OFFSET_X + (MNREMIX_CSS_TOKEN_CELL_SIZE * (slot % MNREMIX_CSS_TOKEN_GRID_COLUMNS)));
     *pos_y = (float)(MNREMIX_CSS_TOKEN_START_Y + MNREMIX_CSS_TOKEN_REST_OFFSET_Y + (MNREMIX_CSS_TOKEN_CELL_SIZE * (slot / MNREMIX_CSS_TOKEN_GRID_COLUMNS)));
 }
@@ -71,16 +61,8 @@ void mnRemixCssTokenEdgeBox(int slot, float *edge_x, float *edge_y, float *width
         *height = MNREMIX_CSS_TOKEN_BOOKEND_HEIGHT;
         return;
     }
-    if (slot == MNREMIX_CSS_TOKEN_EXTRA_ROW_SLOT)
-    {
-        *edge_x = (float)(MNREMIX_CSS_TOKEN_EXTRA_ROW_X + MNREMIX_CSS_TOKEN_EDGE_OFFSET);
-        *edge_y = (float)(MNREMIX_CSS_TOKEN_EXTRA_ROW_Y + MNREMIX_CSS_TOKEN_EDGE_OFFSET);
-    }
-    else
-    {
-        *edge_x = (float)(MNREMIX_CSS_TOKEN_START_X + MNREMIX_CSS_TOKEN_EDGE_OFFSET + (MNREMIX_CSS_TOKEN_CELL_SIZE * (slot % MNREMIX_CSS_TOKEN_GRID_COLUMNS)));
-        *edge_y = (float)(MNREMIX_CSS_TOKEN_START_Y + MNREMIX_CSS_TOKEN_EDGE_OFFSET + (MNREMIX_CSS_TOKEN_CELL_SIZE * (slot / MNREMIX_CSS_TOKEN_GRID_COLUMNS)));
-    }
+    *edge_x = (float)(MNREMIX_CSS_TOKEN_START_X + MNREMIX_CSS_TOKEN_EDGE_OFFSET + (MNREMIX_CSS_TOKEN_CELL_SIZE * (slot % MNREMIX_CSS_TOKEN_GRID_COLUMNS)));
+    *edge_y = (float)(MNREMIX_CSS_TOKEN_START_Y + MNREMIX_CSS_TOKEN_EDGE_OFFSET + (MNREMIX_CSS_TOKEN_CELL_SIZE * (slot / MNREMIX_CSS_TOKEN_GRID_COLUMNS)));
     *width = (float)MNREMIX_CSS_TOKEN_CELL_SIZE;
     *height = (float)MNREMIX_CSS_TOKEN_CELL_SIZE;
 }

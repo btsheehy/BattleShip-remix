@@ -115,6 +115,36 @@ static void testTinyTeamOfMarioDoesNotDivideByZero(void)
     CHECK_EQ(0, sc1PIntroRulesTinyTeamCostume(2, REMIX_ID_MARIO));
 }
 
+static void testFighterWithATableRowReadsItsOwnRow(void)
+{
+    CHECK_EQ(REMIX_ID_LINK, sc1PIntroRulesTableFkind(REMIX_ID_LINK, REMIX_ID_LINK, REMIX_ID_COUNT));
+    CHECK_EQ(0, sc1PIntroRulesTableFkind(0, 0, REMIX_ID_COUNT));
+    CHECK_EQ(REMIX_ID_NCRASH, sc1PIntroRulesTableFkind(REMIX_ID_NCRASH, REMIX_ID_NCRASH, REMIX_ID_COUNT));
+}
+
+static void testFighterPastTheTableReadsItsParentsRow(void)
+{
+    /* Rio (0x61) is a Link clone: the Remix tables end at 0x60. */
+    CHECK_EQ(REMIX_ID_LINK, sc1PIntroRulesTableFkind(REMIX_ID_COUNT, REMIX_ID_LINK, REMIX_ID_COUNT));
+    CHECK_EQ(REMIX_ID_MARIO, sc1PIntroRulesTableFkind(REMIX_ID_COUNT, REMIX_ID_MARIO, REMIX_ID_COUNT));
+    CHECK_EQ(REMIX_ID_COUNT, sc1PIntroRulesTableFkind(REMIX_ID_COUNT, REMIX_ID_COUNT, REMIX_ID_COUNT + 1));
+}
+
+static void testFighterPastTheTableWithNoParentRowReadsMario(void)
+{
+    CHECK_EQ(REMIX_ID_MARIO, sc1PIntroRulesTableFkind(REMIX_ID_COUNT, REMIX_ID_COUNT, REMIX_ID_COUNT));
+    CHECK_EQ(REMIX_ID_MARIO, sc1PIntroRulesTableFkind(-1, -1, REMIX_ID_COUNT));
+}
+
+static void testAppendedNameTableCoversOnlyTheFightersItLists(void)
+{
+    CHECK_EQ(0, sc1PIntroRulesExtraNameIndex(0x61, 0x61, 1));
+    CHECK_EQ(-1, sc1PIntroRulesExtraNameIndex(0x60, 0x61, 1));
+    CHECK_EQ(-1, sc1PIntroRulesExtraNameIndex(0x62, 0x61, 1));
+    CHECK_EQ(1, sc1PIntroRulesExtraNameIndex(0x62, 0x61, 2));
+    CHECK_EQ(-1, sc1PIntroRulesExtraNameIndex(5, 0x61, 0));
+}
+
 void remixTest1PIntroRules(void)
 {
     RUN_TEST(testHumanPositionsTakeTheHumanPort);
@@ -130,4 +160,8 @@ void remixTest1PIntroRules(void)
     RUN_TEST(testNameWidthCutOnlyOnTheTeamAndGiantCards);
     RUN_TEST(testTinyTeamMembersTakeTheirIndexModuloTheFighterKind);
     RUN_TEST(testTinyTeamOfMarioDoesNotDivideByZero);
+    RUN_TEST(testFighterWithATableRowReadsItsOwnRow);
+    RUN_TEST(testFighterPastTheTableReadsItsParentsRow);
+    RUN_TEST(testFighterPastTheTableWithNoParentRowReadsMario);
+    RUN_TEST(testAppendedNameTableCoversOnlyTheFightersItLists);
 }

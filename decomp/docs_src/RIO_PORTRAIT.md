@@ -1,7 +1,7 @@
 # Rio's CSS portrait (fkind 0x61)
 
 Rio has no portrait of his own, so his entry in `kRemixCssPortraitOffset` (`port/remix/remix_css_data.h`)
-now points at a 24x24 portrait appended to the Remix portrait sheet.
+now points at a 32x32 portrait appended to the Remix portrait sheet, the same size as every stock one.
 
 ## Which file the table indexes
 
@@ -66,29 +66,48 @@ Verified against all 92 blocks: each `bitmap.buf` chain target equals its block 
 
 ## What was added
 
-Appended after the stock payload (`0x30AA8`), in the same file `reloc_misc/file_2565`:
+Appended after the stock payload (`0x30AA8`), in the same file `reloc_misc/file_2565`. Rio's block is
+32x32 like the stock portraits, with the same Sprite fields (`width=height=32`, `bmheight=bmHreal=32`,
+`scalex=scaley=1.0`, `attr=0x220`, `zdepth=0x1234`, `nbitmaps=1`, `ndisplist=36`) and the same Bitmap
+fields (`width=width_img=32`, `actualHeight=32`, `LUToffset=0`):
 
 ```
-0x30AA8  Rio Sprite 24x24, bitmap -> 0x30AEC
-0x30AEC  Bitmap 24x24, buf -> 0x30AFC
-0x30AFC  texture 24x24 RGBA16 = 0x480 bytes
+0x30AA8  Rio Sprite 32x32, bitmap -> 0x30AEC
+0x30AEC  Bitmap 32x32, buf -> 0x30AFC
+0x30AFC  texture 32x32 RGBA16 = 0x800 bytes
+0x312FC  end of texture (12 bytes padding to 0x31308)
 0x31308  Rio flash Sprite (0x30AA8 + 0x860), bitmap -> 0x3134C
-0x3134C  Bitmap 24x24, buf -> 0x3135C
-0x3135C  flash texture (white, same alpha)
-0x317E0  end of payload
+0x3134C  Bitmap 32x32, buf -> 0x3135C
+0x3135C  flash texture (white, same alpha) 0x800 bytes
+0x31B5C  end of flash texture
+0x31B60  end of payload
 ```
 
-The chain gained four entries (186 -> 190): the sheet's last stock entry now continues to
-`0x30ADC` (Rio Sprite's `bitmap` slot) -> `0x30AEC+8` (Bitmap `buf`) -> `0x31308+0x34` (flash Sprite's
-`bitmap`) -> `0x3134C+8` (flash Bitmap `buf`), ending at `0x3135C`. Only that last entry's `next` word
-changed (two bytes); every stock chain target is unchanged.
+The chain gained four entries: the sheet's last stock entry now continues to `0x30ADC` (Rio Sprite's
+`bitmap` slot) -> `0x30AF4` (Bitmap `buf`) -> `0x3133C` (flash Sprite's `bitmap`) -> `0x31354` (flash
+Bitmap `buf`), ending at `0x3135C`. Only that last entry's `next` word changed; every stock chain
+target is unchanged.
 
 `kRemixCssPortraitOffset[0x61]` is `0x30AA8`.
 
+## Source art and the tool
+
+`tools/apply_rio_portrait.py <archive.o2r>` rebuilds the block from the stock part of the payload, so
+it replaces a previously appended block (including the old 24x24 one) instead of keeping it, and is
+safe to re-run. It reads `assets/rio/portrait_32.png` by default; when that PNG is missing it generates
+it from `assets/rio/portrait_art.png` (the full-resolution portrait art, exported from the original
+portrait drawing), cropping `SOURCE_BOX = (0, 255, 2045, 2300)` (head and shoulders) and resizing to
+32x32 with LANCZOS. That square is the same composition the old 24x24 thumbnail used, so the framing did
+not change, only the resolution. Regenerating from the full-resolution art is the better-looking option:
+upscaling the 24x24 thumbnail would only add interpolation blur to an already downsampled image.
+
+`CMakeLists.txt` runs the tool as an APPEND step of `ExtractAssets` for `SSB64_VERSION=remix`, so every
+re-extraction re-applies it.
 ## Verified
 
-- Every stock chain target unchanged; stock payload differs in 2 bytes only.
-- The new Sprite/Bitmap/texture parse like the stock ones (fields above, `buf`/`bitmap` chain targets).
+- Every stock chain target unchanged; the stock part of the payload differs in 2 bytes only.
+- Rio's Sprite/Bitmap/texture parse like the stock ones: Sprite `bitmap` slot targets the Bitmap,
+  Bitmap `buf` slot targets the texture, and both are 32x32.
 - The port's pass2 display-list scan (`scan_display_lists` in `lbreloc_byteswap.cpp`) finds the same
   fixup regions (none) in the stock and the extended payload, so the appended texture is left alone
   and the chain walk's texture fixup cannot mistake the new chain words for a `G_SETTIMG`.
@@ -96,55 +115,25 @@ changed (two bytes); every stock chain target is unchanged.
 
 ## Where the portrait is drawn
 
-Rio is slot 30 of `kRemixCssSlotIds`, the one slot past the 3x10 Remix grid. A 4th grid row is not
-possible: row 4 starts at y 116 and the player panel cards start at y 126, 10 units later, while a
-cell is 24 units tall and its token needs the whole cell to be hit. So the port adds one extra row
-under the grid with a single entry, in the first grid column:
+Rio is slot 2 of `kRemixCssSlotIds` (`port/remix/remix_css_data.h`), the top row's second cell:
+Dr. Mario's cell in the public Remix layout. `REMIX_CSS_NUM_SLOTS` is the 3x10 grid of the asm (30), the
+bookends keep the asm's portrait numbers 30 and 31 (`REMIX_CSS_BOOKEND_BONUS_PORTRAIT` /
+`REMIX_CSS_BOOKEND_RANDOM_PORTRAIT`), and no extra row exists: an earlier port added one under the grid,
+but it is not visible on a TV.
 
-| Constant | Value | Meaning |
-|---|---|---|
-| `REMIX_CSS_NUM_GRID_SLOTS` | 30 | the 3x10 cells of the Remix asm |
-| `REMIX_CSS_EXTRA_ROW_X` | 39 | left edge of the extra row (`START_VISUAL + START_X`) |
-| `REMIX_CSS_EXTRA_ROW_Y` | 104 | top edge of the extra row |
-| `REMIX_CSS_NUM_SLOTS` | 31 | 30 grid slots + Rio |
-| `REMIX_CSS_BOOKEND_BONUS_PORTRAIT` | 32 | `REMIX_CSS_NUM_SLOTS + 1` |
-| `REMIX_CSS_BOOKEND_RANDOM_PORTRAIT` | 33 | `REMIX_CSS_NUM_SLOTS + 2` |
+The per-character tables (`kRemixCssPortraitOffset` and the name, logo, announce FGM, circle size,
+selection action and portrait id tables) are `REMIX_CSS_NUM_CHARACTERS` = 98 entries: the 97 Remix ids
+plus Rio at index 0x61. Only `kRemixCssPortraitOffset[0x61]` is real (`0x30AA8`); the other six entries
+copy Mario's valid row so every consumer stays in range (no zero logo/name offset, no zero selection
+action, a portrait id below the sheet's portrait count).
 
-The bookend portrait numbers move from 30 and 31 to 32 and 33: with Rio at 30 the old numbers named
-her cell, so the two bookends slid to grid columns instead of their own (`mnRemixCssSlideRulesColumn`).
-The port keeps the Remix asm's numbering in `MNREMIX_CSS_BONUS_BOOKEND_SLOT` /
-`MNREMIX_CSS_RANDOM_BOOKEND_SLOT` and `MNREMIX_CSS_TOKEN_BONUS_SLOT` /
-`MNREMIX_CSS_TOKEN_RANDOM_SLOT`, all updated to the new numbers.
-
-The extra row is port-only: every function that reads it is in a file guarded by
-`#if defined(PORT) && defined(REGION_REMIX)` (`mnremixcss.c`, `mnremixcsstokenrules.c`,
-`mnremixcsssliderules.c`, `mnplayersvs.c`), and with `REGION_REMIX` unset the N64 path still draws
-slots 0..29 only.
+Dr. Mario (0x20) is no longer on the grid: his portrait is still in the sheet and his id still has a
+row, but no cell selects him.
 
 ## Verification
 
 Frames of the VS character select (scene 16) on `DISPLAY=:99`, captured by the smoke-test harness
-and inspected as images:
-
-- `build/agent-shots/vs/grid_before/frame_100.png`, `frame_160.png`, `frame_195.png` (before the
-  change): 3 rows of 10 portraits at (39, 44), the bonus and Random bookends tall at the left and
-  right, the four player cards from y 126. No 4th row.
-- `build/agent-shots/vs/css1p_before/frame_120.png` (1P CSS, scene 17) and
-  `build/agent-shots/vs/training_before/frame_120.png` (Training CSS, scene 18): the same 3x10 grid,
-  which the extra row also applies to since they share `mnRemixCssCellX/Y`.
-- `build/agent-shots/vs/rio_check/frame_120.png`..`frame_500.png` (an earlier session): the VS CSS
-  with the Remix panels; the bookends were drawn inside the grid area, the bug the renumbering fixes.
-- `build/agent-shots/vs/final_460.png` (after the change): the grid is unchanged cell by cell except
-  for the idle animation phase of the portraits (e.g. Ness, `slot 12`), the bookends sit at their own
-  x (24 and 279), and the extra row occupies the band between the grid (ends at y 116) and the panel
-  cards (start at y 126).
-
-What the frames do **not** show: Rio's portrait. The archive the build runs against
-(`build/BattleShip-Remix.o2r`, staged by the POST_BUILD step from the ROM extraction) holds
-`reloc_misc/file_2565` with a payload of exactly `0x30AA8` bytes, so the sprite table entry at
-`0x30AA8` is past its end: the Rio portrait GObj is created at (39, 104) but its sprite has no bitmap
-(the port resolves the `bitmap` token to NULL), so nothing is drawn. The `BattleShip-Remix.o2r` in the
-repository root does carry the appended portrait (payload `0x317E0` bytes, Rio's Sprite at `0x30AA8`
-parsing as 24x24 with `bitmap` -> `0x30AEC` and `buf` -> `0x30AFC`), but it is a runtime copy that the
-build overwrites and the constraints of this task forbid editing archives. The cell is in place and
-will show the portrait as soon as the sheet with Rio's entry is the one the game loads.
+(`css.sh` with `inputs/css_pick_wait.txt`, 600 frames, `MALLOC_PERTURB_=170`): the 3x10 grid draws Rio's
+portrait in the top row's second cell at the same size as its neighbours' (the cell no longer looks
+smaller), and the other 29 portraits are unchanged. The CSS runs to the end of its frame budget without
+a crash.

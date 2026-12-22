@@ -5414,6 +5414,49 @@ void ftMainSetStatus(GObj *fighter_gobj, s32 status_id, f32 frame_begin, f32 ani
     }
     if ((motion_id != -1) && (motion_id != -2))
     {
+#ifdef PORT
+        /* A synth fighter with no motion array of its own reads past its own array when
+         * a status names a motion id: an empty mainmotion array of a synth with no
+         * mainmotion_count, or an empty submotion array read by an opening/demo status
+         * (nFTDemoStatusNull.. past 0x10000). Borrow the parent's array for that motion
+         * id; past both of them, play no motion instead of reading heap garbage
+         * (docs/bugs/remix_rio_css_hover_crash_2026-12-22.md). */
+        if (port_fighter_parent_fkind(fp->fkind) != fp->fkind)
+        {
+            FTData *parent_data = port_fighter_data(port_fighter_parent_fkind(fp->fkind));
+            sb32 is_empty_main = ((script_array == (FTMotionDescArray *)fp->data->mainmotion)
+                && (fp->data->mainmotion_array_count == 0)) ? TRUE : FALSE;
+            sb32 is_empty_sub = ((script_array == (FTMotionDescArray *)fp->data->submotion)
+                && (fp->data->submotion_array_count != NULL)
+                && (*fp->data->submotion_array_count == 0)) ? TRUE : FALSE;
+
+            if ((is_empty_main != FALSE) || (is_empty_sub != FALSE))
+            {
+                FTMotionDescArray *parent_array = NULL;
+
+                if (parent_data != NULL)
+                {
+                    if ((is_empty_main != FALSE) && (motion_id >= 0) && (motion_id < parent_data->mainmotion_array_count))
+                    {
+                        parent_array = parent_data->mainmotion;
+                    }
+                    else if ((parent_data->submotion != NULL) && (parent_data->submotion_array_count != NULL)
+                        && (motion_id >= 0) && (motion_id < *parent_data->submotion_array_count))
+                    {
+                        parent_array = parent_data->submotion;
+                    }
+                }
+                if (parent_array != NULL)
+                {
+                    script_array = parent_array;
+                }
+                else
+                {
+                    fp->motion_id = motion_id = -1;
+                }
+            }
+        }
+#endif
         motion_desc = &script_array->motion_desc[motion_id];
 #ifdef REGION_REMIX
         motion_desc = ftRemixSonicClassicSwapMenuMotion(fp, motion_desc);

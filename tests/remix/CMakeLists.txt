@@ -110,6 +110,7 @@ add_executable(remix_mode_tests EXCLUDE_FROM_ALL
     test_css_vsmodes_rules.c
     test_practice_rules.c
     test_partimage_rules.c
+    test_detail_rules.c
     test_yoshishared_rules.c
     test_sprite_bitmap_row.c
     test_sonic_classic_rules.c
@@ -225,6 +226,7 @@ add_executable(remix_mode_tests EXCLUDE_FROM_ALL
     ${CMAKE_SOURCE_DIR}/decomp/src/ft/ftremix/ftremixnessrules.c
     ${CMAKE_SOURCE_DIR}/decomp/src/ft/ftremix/ftremixpikarules.c
     ${CMAKE_SOURCE_DIR}/decomp/src/ft/ftremix/ftremixpartimagerules.c
+    ${CMAKE_SOURCE_DIR}/decomp/src/ft/ftremix/ftremixdetailrules.c
     ${CMAKE_SOURCE_DIR}/decomp/src/ft/ftremix/ftremixenvcolorrules.c
     ${CMAKE_SOURCE_DIR}/decomp/src/ft/ftremix/ftremixyoshisharedrules.c
     ${CMAKE_SOURCE_DIR}/decomp/src/ft/ftremix/ftremixjumpaerialrules.c

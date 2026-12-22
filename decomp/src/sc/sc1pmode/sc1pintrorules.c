@@ -92,4 +92,18 @@ int sc1PIntroRulesTinyTeamCostume(int member_index, int fkind)
     return (fkind > 0) ? (member_index % fkind) : 0;
 }
 
+int sc1PIntroRulesTableFkind(int fkind, int parent_fkind, int remix_id_count)
+{
+    if ((fkind >= 0) && (fkind < remix_id_count))
+    {
+        return fkind;
+    }
+    return ((parent_fkind >= 0) && (parent_fkind < remix_id_count)) ? parent_fkind : 0;
+}
+
+int sc1PIntroRulesExtraNameIndex(int fkind, int first_kind, int count)
+{
+    return ((fkind >= first_kind) && (fkind < (first_kind + count))) ? (fkind - first_kind) : -1;
+}
+
 #endif

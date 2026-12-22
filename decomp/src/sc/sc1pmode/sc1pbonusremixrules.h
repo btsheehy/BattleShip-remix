@@ -24,6 +24,11 @@
 /* Character.BTT_TABLE entry of a fighter without a bonus stage. */
 #define SC1PBONUS_REMIX_NO_STAGE 0xFF
 
+/* Stage of a fighter past the Remix tables (REMIX_ID_COUNT): the generic added-fighter stage of Stages.id, BTT_STG1 for Break the
+ * Targets and BTP_POLY for Board the Platforms, the stage rows 0x5A and 0x60 of Character.BTT_TABLE / BTP_TABLE hold. */
+#define SC1PBONUS_REMIX_ADDED_FIGHTER_BTT_STAGE 82
+#define SC1PBONUS_REMIX_ADDED_FIGHTER_BTP_STAGE 102
+
 /* Where the stage of a bonus comes from (set_btt_stage_id_, set_btp_stage_id_). */
 #define SC1PBONUS_REMIX_SOURCE_VANILLA 0
 #define SC1PBONUS_REMIX_SOURCE_DEFAULT_TABLE 1
@@ -65,6 +70,19 @@ extern int sc1PBonusRemixStageIndexOf(const unsigned char *stage_table, int coun
  * @param default_stage_id Entry of Character.BTT_TABLE or BTP_TABLE of the fighter.
  */
 extern int sc1PBonusRemixIsDefaultStage(int stage_id, int default_stage_id);
+
+/**
+ * Stage a fighter normally plays, from its row of the default table when it has one: Character.BTT_TABLE or BTP_TABLE holds
+ * REMIX_ID_COUNT rows (Remix ids 0x00..0x60), so a fighter past them (Rio, 0x61) reads the generic added-fighter stage instead of
+ * the bytes after the table, which are 0 and would pick Peach's Castle.
+ *
+ * @param table_value Byte read at the fighter's row (unused for a fighter past the table).
+ * @param fkind Fighter kind.
+ * @param remix_id_count Rows of the Remix per-character tables (REMIX_ID_COUNT).
+ * @param is_platforms Non-zero for Board the Platforms (BTP_TABLE).
+ * @return The stage id, or table_value for a fighter with a row.
+ */
+extern int sc1PBonusRemixDefaultStageOfFighter(int table_value, int fkind, int remix_id_count, int is_platforms);
 
 /**
  * Stage index after an arrow press of the STAGE row: wraps over the table (handle_arrow_press_ _stage_pressed).

@@ -114,6 +114,7 @@ extern void remixTestCssPanelMenuRules(void);
 extern void remixTestCssVsModesRules(void);
 extern void remixTestPracticeRules(void);
 extern void remixTestPartImageRules(void);
+extern void remixTestDetailRules(void);
 extern void remixTestEnvColorRules(void);
 extern void remixTestPipeTurnRules(void);
 extern void remixTestFighterEffectsRules(void);
@@ -255,6 +256,7 @@ int main(void)
     remixTestCssVsModesRules();
     remixTestPracticeRules();
     remixTestPartImageRules();
+    remixTestDetailRules();
     remixTestEnvColorRules();
     remixTestYoshiSharedRules();
     remixTestSpriteBitmapRow();

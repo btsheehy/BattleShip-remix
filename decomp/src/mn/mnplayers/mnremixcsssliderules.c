@@ -12,20 +12,15 @@
 
 int mnRemixCssSlideRulesColumn(int slot)
 {
-    if ((slot < 0) || (slot > REMIX_CSS_BOOKEND_RANDOM_PORTRAIT))
+    if ((slot < 0) || (slot >= (REMIX_CSS_NUM_SLOTS + 2)))
     {
         return -1;
     }
-    if (slot == REMIX_CSS_BOOKEND_BONUS_PORTRAIT)
+    if (slot < REMIX_CSS_NUM_SLOTS)
     {
-        return MNREMIX_CSS_SLIDE_BONUS_COLUMN;
+        return slot % REMIX_CSS_NUM_COLUMNS;
     }
-    if (slot == REMIX_CSS_BOOKEND_RANDOM_PORTRAIT)
-    {
-        return MNREMIX_CSS_SLIDE_RANDOM_COLUMN;
-    }
-    /* Every grid portrait, Rio's extra row included, slides by the column of its cell. */
-    return slot % REMIX_CSS_NUM_COLUMNS;
+    return (slot == REMIX_CSS_NUM_SLOTS) ? MNREMIX_CSS_SLIDE_BONUS_COLUMN : MNREMIX_CSS_SLIDE_RANDOM_COLUMN;
 }
 
 float mnRemixCssSlideRulesStartX(int column)

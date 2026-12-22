@@ -67,7 +67,9 @@ s32 sc1PBonusRemixGetDefaultStageId(sb32 is_platforms, s32 fkind)
 {
     u32 table = (is_platforms != FALSE) ? REMIX_SYM_Character__BTP_TABLE : REMIX_SYM_Character__BTT_TABLE;
 
-    return (s32)remix_ram_image_read_byte(table + fkind);
+    /* Character.BTT_TABLE / BTP_TABLE stop at REMIX_ID_COUNT: the row of a port fighter past them (Rio) is the zeros after the
+     * table, which picked stage 0 (Peach's Castle) instead of a bonus stage. */
+    return sc1PBonusRemixDefaultStageOfFighter((s32)remix_ram_image_read_byte(table + fkind), fkind, REMIX_ID_COUNT, (is_platforms != FALSE) ? 1 : 0);
 }
 
 void sc1PBonusRemixGetStageIcons(s32 index, s32 *first, s32 *second)
@@ -80,6 +82,11 @@ void sc1PBonusRemixGetStageIcons(s32 index, s32 *first, s32 *second)
 
 u32 sc1PBonusRemixGetIconOffset(s32 fkind)
 {
+    /* icon_offset_table holds REMIX_ID_COUNT entries: past them lies the next data of the image, not an icon. */
+    if ((fkind < 0) || (fkind >= REMIX_ID_COUNT))
+    {
+        return 0;
+    }
     return remix_ram_image_read_word(REMIX_SYM_SinglePlayerModes__icon_offset_table + (fkind * sizeof(u32)));
 }
 
@@ -92,7 +99,7 @@ s32 sc1PBonusRemixGetBattleGkind(sb32 is_platforms, s32 fkind)
     switch (source)
     {
     case SC1PBONUS_REMIX_SOURCE_REMIX_1P_TABLE:
-        stage_id = (s32)remix_ram_image_read_byte(remix_1p_table + fkind);
+        stage_id = sc1PBonusRemixDefaultStageOfFighter((s32)remix_ram_image_read_byte(remix_1p_table + fkind), fkind, REMIX_ID_COUNT, (is_platforms != FALSE) ? 1 : 0);
         break;
 
     case SC1PBONUS_REMIX_SOURCE_SELECTED:

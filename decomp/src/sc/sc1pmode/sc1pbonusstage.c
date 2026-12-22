@@ -417,32 +417,53 @@ static GRBonusTarget* sc1PBonusStageGetTarget(GRBonusTarget *remix_target)
 	u32 dobjdesc;
 	u32 anim_joint;
 
-	if ((gSCManagerBattleState->gkind > nGRKindBonus2End) && (sc1PBonusRemixGetStageWords(gSCManagerBattleState->gkind, &start, &dobjdesc, &anim_joint) != FALSE))
+	if (gSCManagerBattleState->gkind > nGRKindBonus2End)
 	{
-		remix_target->start = start;
-		remix_target->dobjdesc = dobjdesc;
-		remix_target->anim_joint = anim_joint;
+		if (sc1PBonusRemixGetStageWords(gSCManagerBattleState->gkind, &start, &dobjdesc, &anim_joint) != FALSE)
+		{
+			remix_target->start = start;
+			remix_target->dobjdesc = dobjdesc;
+			remix_target->anim_joint = anim_joint;
 
-		return remix_target;
+			return remix_target;
+		}
 	}
-	return &dSC1PBonusStageTargetDescs[gSCManagerBattleState->gkind - nGRKindBonus1Start];
+	/* A gkind outside the bonus ranges (a stage id of the default table picked as the battlefield, Peach's Castle for the fighter
+	 * past the Remix tables before the added-fighter stage rule) has no vanilla row either: the index would be negative. */
+	if ((gSCManagerBattleState->gkind >= nGRKindBonus1Start) && (gSCManagerBattleState->gkind <= nGRKindBonus2End))
+	{
+		return &dSC1PBonusStageTargetDescs[gSCManagerBattleState->gkind - nGRKindBonus1Start];
+	}
+	return NULL;
 }
 
-/** Offsets of the bumpers of the stage: the Remix table for the added stages (bonus_fix_4_), the vanilla one otherwise. */
-static void sc1PBonusStageGetBumperOffsets(intptr_t *dobjdesc, intptr_t *anim_joint)
+/**
+ * Offsets of the bumpers of the stage: the Remix table for the added stages (bonus_fix_4_), the vanilla one otherwise. FALSE when the
+ * stage is no bonus stage at all, so its vanilla row would be read out of the table (the index is negative below the platform range).
+ */
+static sb32 sc1PBonusStageGetBumperOffsets(intptr_t *dobjdesc, intptr_t *anim_joint)
 {
 	u32 start;
 	u32 remix_dobjdesc;
 	u32 remix_anim_joint;
 
-	if ((gSCManagerBattleState->gkind > nGRKindBonus2End) && (sc1PBonusRemixGetStageWords(gSCManagerBattleState->gkind, &start, &remix_dobjdesc, &remix_anim_joint) != FALSE))
+	if (gSCManagerBattleState->gkind > nGRKindBonus2End)
 	{
-		*dobjdesc = start;
-		*anim_joint = remix_dobjdesc;
-		return;
+		if (sc1PBonusRemixGetStageWords(gSCManagerBattleState->gkind, &start, &remix_dobjdesc, &remix_anim_joint) != FALSE)
+		{
+			*dobjdesc = start;
+			*anim_joint = remix_dobjdesc;
+			return TRUE;
+		}
+		return FALSE;
+	}
+	if ((gSCManagerBattleState->gkind < nGRKindBonus2Start) || (gSCManagerBattleState->gkind > nGRKindBonus2End))
+	{
+		return FALSE;
 	}
 	*dobjdesc = dSC1PBonusStageBumperDescs[gSCManagerBattleState->gkind - nGRKindBonus2Start][0];
 	*anim_joint = dSC1PBonusStageBumperDescs[gSCManagerBattleState->gkind - nGRKindBonus2Start][1];
+	return TRUE;
 }
 #else
 #define sc1PBonusStageGetGkind(is_platforms, fkind) ((fkind) + (((is_platforms) != FALSE) ? nGRKindBonus2Start : nGRKindBonus1Start))
@@ -589,6 +610,11 @@ void sc1PBonusStageMakeTargets(void)
 #if defined(PORT) && defined(REGION_REMIX)
 	GRBonusTarget remix_target;
 	GRBonusTarget *target = sc1PBonusStageGetTarget(&remix_target);
+
+	if (target == NULL)
+	{
+		return;
+	}
 #else
 	GRBonusTarget *target = &dSC1PBonusStageTargetDescs[gSCManagerBattleState->gkind - nGRKindBonus1Start];
 #endif
@@ -951,10 +977,13 @@ void sc1PBonusStageMakeBumpers(void)
 #if defined(PORT) && defined(REGION_REMIX)
 	intptr_t bumper_offsets[2];
 
-	sc1PBonusStageGetBumperOffsets(&bumper_offsets[0], &bumper_offsets[1]);
-
 	grRemixJungleBarrelsMakeBanjo(); /* btp_bomb_or_barrel_setup */
 	grRemixRollingBombsMakeGround();
+
+	if (sc1PBonusStageGetBumperOffsets(&bumper_offsets[0], &bumper_offsets[1]) == FALSE)
+	{
+		return;
+	}
 #endif
 
 	if (gMPCollisionGroundData->map_nodes != NULL)

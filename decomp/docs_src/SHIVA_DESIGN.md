@@ -225,5 +225,5 @@ would be: export Fox's main file, edit the meshes in Blender with `make_shiva.py
   the walk lengths).
 - The Shiva pack (52 textures) loads under a throwaway `SHIP_HOME` and recolors Fox in game:
   23 texture hits in a match and a visibly brindle/tan CSS figure.
-- The N64 / matching build is untouched: no decomp source, ROM, `.o2r` or Sunshine edit. The
+- The N64 / matching build is untouched: no decomp source, ROM, `.o2r` or deployed listing edit. The
   only repository files written are this document and `tools/shiva/shiva_pack.py`.
